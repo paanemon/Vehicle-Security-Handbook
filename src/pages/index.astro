@@ -1,0 +1,328 @@
+---
+import Base from '../layouts/Base.astro';
+import EcosystemMap from '../components/EcosystemMap.astro';
+import Table from '../components/Table.astro';
+import { sections } from '../site.config';
+import { getDocs } from '../lib/docs';
+import { url } from '../lib/url';
+
+const docs = await getDocs();
+const route: { level: string; goal: string; stops: [string, string][] }[] = [
+  {
+    level: 'Beginner',
+    goal: 'Know the parts, the rules and the vocabulary.',
+    stops: [
+      ['/architecture/', 'How a vehicle is put together'],
+      ['/regulations/', 'Which rules apply, and which are optional'],
+      ['/attack-vectors/', 'What goes wrong, by category'],
+      ['/labs/read-a-can-log/', 'Lab: read a CAN log'],
+    ],
+  },
+  {
+    level: 'Intermediate',
+    goal: 'Assess a risk and choose a control that fits it.',
+    stops: [
+      ['/risk-assessment/tara-steps/', 'TARA, step by step'],
+      ['/risk-assessment/worked-example/', 'A complete worked example'],
+      ['/defenses/', 'Controls and their limits'],
+      ['/labs/tara-infotainment/', 'Lab: write your own TARA'],
+    ],
+  },
+  {
+    level: 'Advanced',
+    goal: 'Build the engineering case that a product is secure enough.',
+    stops: [
+      ['/lifecycle/traceability/', 'Trace a threat to its test evidence'],
+      ['/regulations/un-r155/', 'What UN R155 asks a manufacturer to show'],
+      ['/defenses/key-management/', 'Keys across a vehicle lifetime'],
+      ['/labs/secure-boot-review/', 'Lab: review a secure boot design'],
+    ],
+  },
+];
+---
+
+<Base>
+  <main id="content" tabindex="-1">
+    <section class="hero band-dark">
+      <div class="wrap grid">
+        <div class="intro">
+          <h1>How modern vehicles are secured</h1>
+          <p>
+            A free handbook on automotive cybersecurity, from the first regulation you should read to the
+            evidence behind a finished design. Select any part of the vehicle to see what it does and the
+            security question it raises.
+          </p>
+          <p class="actions">
+            <a class="button primary" href="#route">
+              Follow the learning route
+            </a>
+            <a class="button" href={url('/risk-assessment/worked-example/')}>
+              See a worked TARA
+            </a>
+          </p>
+        </div>
+        <EcosystemMap />
+      </div>
+    </section>
+
+    <section class="wrap why">
+      <h2>What automotive cybersecurity means</h2>
+      <div class="cols">
+        <p>
+          Automotive cybersecurity is the engineering work that keeps a vehicle, its data and its connected
+          services working as intended when someone is trying to make them do otherwise. It covers the
+          product, the factory that builds it, the servers it talks to and the years it spends on the road.
+        </p>
+        <p>
+          It matters more now because vehicles have changed. They hold a cellular modem, accept software after
+          sale and move functions that were once mechanical into code. Each connection adds a way in, and a{' '}
+          <strong>software-defined vehicle</strong> keeps adding them after it leaves the factory. Researchers
+          showed{' '}
+          <a href="https://www.usenix.org/conference/usenix-security-11/comprehensive-experimental-analyses-automotive-attack-surfaces">
+            as early as 2011
+          </a>{' '}
+          that a production car could be compromised remotely.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Safety, security, privacy and reliability</h2>
+      <p class="lead">
+        The four overlap, but each asks a different question. Take one function, unlocking the doors from a
+        phone:
+      </p>
+      <Table>
+        <thead>
+          <tr>
+            <th>Discipline</th>
+            <th>The question it asks</th>
+            <th>For the door unlock function</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Reliability</td>
+            <td>Does it keep working over time?</td>
+            <td>The door still unlocks after years of heat, cold and vibration.</td>
+          </tr>
+          <tr>
+            <td>Safety</td>
+            <td>Does a malfunction hurt someone?</td>
+            <td>Occupants can always get out, even if the unlock electronics fail.</td>
+          </tr>
+          <tr>
+            <td>Security</td>
+            <td>Can someone misuse it on purpose?</td>
+            <td>A stranger cannot replay or forge the unlock command.</td>
+          </tr>
+          <tr>
+            <td>Privacy</td>
+            <td>Is personal data handled fairly?</td>
+            <td>The log of when and where the owner unlocks is limited and protected.</td>
+          </tr>
+        </tbody>
+      </Table>
+      <p class="lead">
+        They can also conflict. Failing locked is good for security and bad for a driver in danger, so the
+        teams have to decide together. The <a href={url('/regulations/iso-26262/')}>functional safety page</a>{' '}
+        covers how they do that.
+      </p>
+    </section>
+
+    <section class="route-band" id="route">
+      <div class="wrap">
+        <h2>A learning route</h2>
+        <p class="lead">
+          Twelve stops, in order. Start further along if the earlier ones are familiar. Pages you have opened
+          are marked in this browser.
+        </p>
+        <ol class="route">
+          {route.map((leg) => (
+            <li>
+              <h3>{leg.level}</h3>
+              <p>{leg.goal}</p>
+              <ol>
+                {leg.stops.map(([path, text]) => (
+                  <li>
+                    <a href={url(path)} data-stop>
+                      {text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Browse by section</h2>
+      <ul class="index">
+        {sections.map((s) => {
+          const n = docs.filter((d) => d.data.section === s.id).length;
+          return (
+            <li>
+              <a href={url(`/${s.id}/`)}>{s.title}</a>
+              <span>{n} pages</span>
+              <p>{s.blurb}</p>
+            </li>
+          );
+        })}
+        <li>
+          <a href={url('/glossary/')}>Glossary</a>
+          <span>Filterable</span>
+          <p>Terms and acronyms in plain language, linked from every page that uses them.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'map' 'key' 'panel';
+    gap: 1.6rem 3.5rem;
+    padding-block: 2rem 2.5rem;
+  }
+  .intro {
+    grid-area: intro;
+  }
+  .intro p {
+    margin-top: 1rem;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    max-width: 50ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+  @media (min-width: 940px) {
+    .grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-areas: 'intro map' 'panel map' 'panel key';
+      grid-template-rows: auto 1fr auto;
+      gap: 1.4rem 3.5rem;
+      padding-block: 2.4rem;
+    }
+  }
+  section.wrap {
+    padding-top: 4rem;
+  }
+  .cols {
+    display: grid;
+    gap: 1rem 3.5rem;
+    margin-top: 1rem;
+  }
+  @media (min-width: 860px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .lead {
+    max-width: 68ch;
+    margin-block: 0.8rem 1.2rem;
+  }
+  .route-band {
+    margin-top: 4.5rem;
+    padding-block: 3rem 3.4rem;
+    background: var(--surface);
+  }
+  .route {
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+    display: grid;
+    gap: 2rem;
+  }
+  .route h3 {
+    font-size: 1.4rem;
+  }
+  .route ol {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0 7px;
+    border-left: 4px double var(--accent);
+  }
+  .route ol li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+  .route ol li::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    top: 0.85rem;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    background: var(--surface);
+  }
+  .route ol li:has(.seen)::before {
+    background: var(--accent);
+  }
+  .route ol a {
+    display: inline-block;
+    padding-block: 0.55rem;
+    font-weight: 600;
+  }
+  .route :global(.seen)::after {
+    content: ' (opened)';
+    font-weight: 400;
+    color: var(--muted);
+  }
+  @media (min-width: 860px) {
+    .route {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+  .index {
+    list-style: none;
+    padding: 0;
+    margin-top: 1.4rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    column-gap: 3.5rem;
+  }
+  .index li {
+    border-top: 1px solid var(--line);
+    padding-block: 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: start;
+  }
+  .index a {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .index span {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .index p {
+    grid-column: 1 / -1;
+    line-height: 1.5;
+    margin-top: 0.2rem;
+  }
+</style>
+
+<script>
+  try {
+    const seen = JSON.parse(localStorage.getItem('opened') ?? '[]') as string[];
+    document
+      .querySelectorAll<HTMLAnchorElement>('[data-stop]')
+      .forEach((a) => a.classList.toggle('seen', seen.includes(a.getAttribute('href')!)));
+  } catch {
+    // Without storage the route simply shows no marks.
+  }
+</script>

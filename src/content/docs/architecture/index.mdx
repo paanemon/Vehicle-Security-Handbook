@@ -1,0 +1,66 @@
+---
+title: Vehicle architecture and trust boundaries
+nav: Overview
+summary: A modern vehicle is a network of computers with several doors to the outside. Security starts with knowing where those doors are and what lies behind each one.
+section: architecture
+order: 0
+level: Beginner
+terms: [ecu, gateway, domaincontroller, zonal, trustboundary, attacksurface, sdv]
+mistakes:
+  - claim: "Every vehicle has all of these technologies."
+    fact: "They vary by model, year, price and market. Many vehicles on the road have no Automotive Ethernet, V2X or over-the-air updates."
+  - claim: "The internal network is a trusted zone."
+    fact: "It is only as trustworthy as the most exposed device connected to it."
+sources: [checkoway, koscher, nhtsa, enisa]
+---
+
+## The parts
+
+- **Electronic control units (ECUs)** are embedded computers. Each controls something, from a seat to the brakes.
+- **Networks** connect them. Most vehicles use several types at once.
+- **Sensors and actuators** link the software to the physical world.
+- **A gateway** joins the networks and filters what passes between them.
+- **External interfaces** include the cellular modem, Bluetooth, Wi-Fi, the key system, charging and the diagnostic port.
+- **Services outside the vehicle** include the backend, mobile apps and update servers.
+
+## Three ways to arrange them
+
+| Arrangement | Idea | Security consequence |
+| --- | --- | --- |
+| Distributed | One ECU per function, linked by shared buses | Many simple devices. Few natural places to enforce a boundary. |
+| Domain | Functions grouped by topic, with a controller for each | A clear place for filtering between domains |
+| Zonal | Wiring grouped by area, with central computers | Fewer, more powerful computers. Isolation moves into software and becomes critical. |
+
+## Where trust changes hands
+
+<Zones
+  caption="A generic layout. Real vehicles differ, but the question at each boundary stays the same: what is checked here?"
+  zones={[
+    { name: 'Outside', kind: 'outside', items: ['Backend', 'Mobile app', 'Update server', 'Workshop tool', 'Other road users'], crossing: 'Authenticate the other party. Encrypt the link. Check rights for each request.' },
+    { name: 'Connected units', kind: 'edge', items: ['Telematics unit', 'Infotainment', 'Wireless and key modules', 'Diagnostic port'], crossing: 'Allow only listed messages. Limit their rate. Report what is blocked.' },
+    { name: 'Gateway and domain controllers', kind: 'edge', items: ['Central gateway', 'Domain or zone controllers'], crossing: 'Authenticate critical messages and check that values are plausible.' },
+    { name: 'Vehicle functions', kind: 'inside', items: ['Body', 'Drive and chassis', 'Driver assistance', 'Sensors and actuators'] },
+  ]}
+/>
+
+## Follow the data
+
+Three flows cross most of these boundaries, and they make good starting points for analysis:
+
+1. **A remote command** goes from app to backend to telematics unit to gateway to body ECU.
+2. **A software update** goes from the build system to the update server, then through a connected unit to the target ECU.
+3. **A diagnostic session** goes from a workshop tool through the port and gateway to an ECU.
+
+In each, ask where identity is checked, where rights are checked and where a record is kept. If one device answers all three, consider what happens when that device is the one that fails.
+
+## A practical example
+
+<Callout type="example">
+
+A design review looks at a new rear-seat screen. It connects to infotainment over Ethernet and also to a body network, to switch reading lamps. That second link quietly joins an app platform to vehicle control. The team removes it and lets the infotainment unit send one lamp message through the gateway instead.
+
+</Callout>
+
+## Pages in this section
+
+<SectionPages section="architecture" />

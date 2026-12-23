@@ -1,0 +1,52 @@
+---
+title: Technical defenses and security controls
+nav: Overview
+summary: Controls grouped by the problem they solve. Each entry says what it protects against, how it works, where it belongs and what it cannot do.
+section: defenses
+order: 0
+level: Intermediate
+terms: [defenseindepth, risktreatment, cybersecuritygoal, residualrisk]
+mistakes:
+  - claim: "Adding controls always adds security."
+    fact: "Each control brings keys, configuration and failure modes. Add one because a risk calls for it."
+  - claim: "If prevention is good enough, monitoring is optional."
+    fact: "Vehicles stay on the road for years. Some preventive control will eventually fail, and you need to know when."
+sources: [iso21434, nhtsa, r155original, autoisac]
+---
+
+## Three jobs a control can do
+
+| Type | Job | Examples |
+| --- | --- | --- |
+| Preventive | Stops or slows an attack | Secure boot, access control, filtering |
+| Detective | Notices that something is wrong | Intrusion detection, logging, monitoring |
+| Responsive | Limits damage and restores service | Key revocation, updates, degraded modes, incident response |
+
+A sound design has all three for its most important risks. If every control in your list is preventive, ask how you would find out that one had failed.
+
+## Start from the problem
+
+| If the problem is... | Start with |
+| --- | --- |
+| We cannot tell who is asking | [Identity and access](/defenses/identity-access/) |
+| Data can be read or changed on the way | [Cryptography and keys](/defenses/key-management/) |
+| We cannot trust the software that is running | [Secure boot and firmware](/defenses/secure-boot/) |
+| We need to change software safely | [Secure updates](/defenses/software-updates/) |
+| One compromised unit can reach everything | [In-vehicle network security](/defenses/network-security/) |
+| Weaknesses keep arriving in our code | [Secure development](/defenses/secure-development/) |
+| We would not notice an attack | [Monitoring and response](/defenses/monitoring-response/) |
+
+## Layers in practice
+
+<Zones
+  caption="Defense in depth for one remote command. Each layer still helps if the one before it fails."
+  zones={[
+    { name: 'Backend', kind: 'outside', items: ['Second factor', 'Ownership check', 'Volume alert'], crossing: 'Signed command over an authenticated link' },
+    { name: 'Telematics unit', kind: 'edge', items: ['Signature and freshness check', 'Secure boot', 'Event log'], crossing: 'Only listed messages pass the gateway' },
+    { name: 'Body ECU', kind: 'inside', items: ['Message authentication', 'Vehicle state check', 'Safe fallback'] },
+  ]}
+/>
+
+## Pages in this section
+
+<SectionPages section="defenses" />

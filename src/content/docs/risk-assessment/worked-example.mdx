@@ -1,0 +1,90 @@
+---
+title: "Worked example: a telematics unit"
+nav: Worked example
+summary: A complete, fictional TARA for a telematics control unit. Follow each decision from the drawing to the residual risk.
+section: risk-assessment
+order: 2
+level: Intermediate
+terms: [tcu, tara, gateway, cybersecuritygoal, cybersecurityclaim, residualrisk, leastprivilege]
+mistakes:
+  - claim: "I can reuse these ratings for my own telematics unit."
+    fact: "Ratings depend on the design, the vehicle and the assumptions. Reuse the structure and do your own analysis."
+sources: [iso21434, r155, nhtsa]
+---
+
+<Callout type="safety" title="Everything here is invented">
+
+The company, vehicle, unit and ratings are fictional. Scores are illustrative and use the [teaching matrix](/risk-assessment/tara-steps/#8-determine-the-risk). Attack paths stay at the level needed to choose a control.
+
+</Callout>
+
+## The item
+
+Sample Motors is designing the **Connect One** telematics unit. It has a cellular modem, sends vehicle status to a backend, receives remote commands such as lock and precondition, and passes software updates to the central gateway.
+
+<Zones
+  caption="Item boundary and trust boundaries for Connect One."
+  zones={[
+    { name: 'Outside the vehicle', kind: 'outside', items: ['Owner app', 'Sample Motors backend', 'Cellular network'], crossing: 'TLS with certificates on both sides. The backend checks user rights.' },
+    { name: 'Connect One (the item)', kind: 'edge', items: ['Modem', 'Application processor', 'HSM', 'Command handler'], crossing: 'The gateway forwards only an agreed list of messages.' },
+    { name: 'Vehicle networks', kind: 'inside', items: ['Central gateway', 'Body domain', 'Drive domain'] },
+  ]}
+/>
+
+## Assumptions
+
+| ID | Assumption | Owner |
+| --- | --- | --- |
+| A1 | The backend checks that a user may control a given vehicle | Backend team |
+| A2 | The unit is mounted behind trim and is not reachable without tools | Vehicle integration |
+| A3 | The drive domain never needs a command from Connect One | Vehicle architecture |
+| A4 | Occupants can always open the doors from inside | Body engineering |
+
+A3 is the most valuable line in this table. It turns a difficult filtering problem into a simple rule.
+
+## The TARA table
+
+Impact is shown as the highest of the four categories, with the category that drives it.
+
+| Asset | Damage scenario | Threat scenario | Impact | Attack feasibility | Risk level | Goal or treatment |
+| --- | --- | --- | --- | --- | --- | --- |
+| Remote command (integrity) | D1: A stranger opens the vehicle and takes belongings | T1: A forged or replayed unlock command is accepted | Major (financial) | Medium | 3 | Reduce. CG1: Only authentic, fresh and authorised commands are executed |
+| Messages to vehicle networks (integrity) | D2: Driver is distracted or loses a function while driving | T2: A compromised unit sends messages it was never meant to send | Severe (safety) | Low | 3 | Reduce. CG2: The unit cannot influence driving functions |
+| Location data (confidentiality) | D3: The owner's movements are exposed | T3: Stored or transmitted location data is read by an outsider | Major (privacy) | Medium | 3 | Reduce. CG3: Location data is protected and kept no longer than needed |
+| Unit firmware (integrity) | D2, D3 | T4: Altered firmware is installed and runs | Severe (safety) | Low | 3 | Reduce. CG4: Only authentic, current firmware runs |
+| Backend link (availability) | D4: Remote services stop working | T5: The connection is flooded or blocked | Moderate (operational) | High | 3 | Reduce. CG5: Loss of the link does not affect driving, and service recovers by itself |
+| Debug interface (integrity) | D3 for one vehicle | T6: Someone with the unit on a bench reads its memory | Moderate (privacy) | Low | 2 | Retain, with claim CL1 |
+
+## Why these ratings
+
+- **T2 is severe but low feasibility.** An attacker needs to compromise the unit first and then find a message the gateway forwards. Safety impact stays severe even though the path is hard.
+- **T5 is high feasibility.** Radio links can always be disturbed. The team accepts that and designs for it.
+- **T6 is retained.** Each unit has its own keys, so reading one gives nothing about another. Claim CL1 records that: *no secret in a unit is valid for any other unit*. If a later design adds a shared key, the claim fails and the risk reopens.
+
+## From goals to requirements
+
+| Goal | Requirement | Control |
+| --- | --- | --- |
+| CG1 | Commands shall be signed by the backend and carry a value that prevents replay | [Message authentication](/defenses/key-management/) |
+| CG1 | The unit shall reject a command that is older than the agreed limit | Freshness check in the command handler |
+| CG2 | The gateway shall drop any message from the unit that is not on the agreed list | [Gateway filtering](/defenses/network-security/) |
+| CG3 | Location history shall be encrypted and deleted after the agreed period | [Encryption at rest](/defenses/key-management/) |
+| CG4 | The unit shall verify firmware at every start and refuse older versions | [Secure boot](/defenses/secure-boot/) |
+| CG5 | The unit shall limit reconnect attempts and restore service without a visit | [Rate limiting](/defenses/network-security/) |
+
+## Residual risk after treatment
+
+| Threat | Before | After | Why |
+| --- | --- | --- | --- |
+| T1 | 3 | 1 | Feasibility drops to very low with signed, fresh commands |
+| T2 | 3 | 2 | Feasibility drops to very low. Severe impact keeps the value at 2. |
+| T3 | 3 | 2 | Shorter storage and encryption lower feasibility to low |
+| T4 | 3 | 2 | Secure boot and anti-rollback lower feasibility to very low |
+| T5 | 3 | 1 | Still easy to cause, but impact falls to negligible |
+| T6 | 2 | 2 | Retained under CL1 |
+
+The residual risks are accepted by the project's cybersecurity manager, with a review date and the list of events that would reopen the analysis.
+
+## Try it yourself
+
+Repeat the exercise on a different system in the [infotainment TARA lab](/labs/tara-infotainment/).

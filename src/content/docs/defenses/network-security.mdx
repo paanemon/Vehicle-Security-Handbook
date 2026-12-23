@@ -1,0 +1,97 @@
+---
+title: In-vehicle network security
+nav: Network security
+summary: Containing a compromised unit, proving that critical messages are genuine, and noticing when traffic stops looking normal.
+section: defenses
+order: 5
+level: Advanced
+terms: [gateway, secoc, idps, freshness, zonal, dos, leastprivilege]
+mistakes:
+  - claim: "An intrusion detection system stops attacks."
+    fact: "It reports them. Blocking automatically in a moving vehicle is a separate decision with safety consequences."
+  - claim: "All CAN messages should be authenticated."
+    fact: "Bandwidth and timing rarely allow it, and most messages carry little risk. Let the TARA choose."
+sources: [autosarSecoc, koscher, nhtsa]
+---
+
+## Segmentation and gateway filtering
+
+<Control
+  type="Preventive"
+  protects="Spread from an exposed unit to vehicle functions"
+  limits="An allowed message can still carry a harmful value. Rules grow stale as functions change."
+  where="Central gateway, domain and zone controllers, Ethernet switches"
+>
+
+Networks are split by function and exposure. The gateway forwards only messages on a list that names source, destination and purpose. Everything else is dropped and counted.
+
+</Control>
+
+## Message authentication
+
+<Control
+  type="Preventive"
+  protects="Forged and replayed messages on a shared bus"
+  limits="Adds load and key management. Does not hide content."
+  where="Messages that trigger braking, steering, propulsion, unlocking or immobiliser release"
+>
+
+Selected messages carry a truncated authentication code and a freshness value, for example using AUTOSAR SecOC. Receivers discard those that fail and follow the agreed fallback.
+
+</Control>
+
+## Rate limiting and resource protection
+
+<Control
+  type="Preventive"
+  protects="Flooding, whether malicious or caused by a fault"
+  limits="A limit set too low blocks legitimate peaks, such as start-up"
+  where="Gateway ports, Ethernet switches, diagnostic services"
+>
+
+Each source has a budget based on its design schedule. Traffic above the budget is delayed or dropped, and critical messages have reserved capacity.
+
+</Control>
+
+## Intrusion and anomaly detection
+
+<Control
+  type="Detective"
+  protects="Attacks that pass preventive controls, and failures of those controls"
+  limits="False alarms cost trust. Needs a team that receives and understands the events."
+  where="Gateway, central computers and hosts with rich software"
+>
+
+Rules compare traffic with the design: known identifiers, expected timing, sensible values, valid sessions. Anomaly methods learn normal behaviour and flag departures from it. Periodic vehicle traffic suits simple rules well, and those are easier to explain than a statistical model.
+
+</Control>
+
+## Secure diagnostics and critical segments
+
+<Control
+  type="Preventive"
+  protects="Use of the diagnostic path to reach critical networks"
+  limits="Emergency and end-of-life access needs its own controlled process"
+  where="Between the diagnostic port and all other networks"
+>
+
+Diagnostic traffic ends at the gateway, which checks the session before opening a route to one ECU. Critical segments accept no diagnostic writes while the vehicle moves.
+
+</Control>
+
+## Choosing where to spend effort
+
+| Situation | Often the best first step |
+| --- | --- |
+| Existing platform, limited changes | Tighten gateway rules |
+| Safety-relevant message from a shared bus | Authenticate it |
+| Little visibility in the field | Count and report dropped messages |
+| New central computer | Isolate workloads from each other before connecting networks |
+
+## A practical example
+
+<Callout type="example">
+
+After an update, the gateway reports hundreds of dropped messages a day from one infotainment version. It is not an attack. A developer reused an old library that polls a body ECU directly. The event report finds the mistake in two days, and the default-deny rule meant it did no harm.
+
+</Callout>

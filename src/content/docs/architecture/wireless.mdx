@@ -1,0 +1,65 @@
+---
+title: Wireless interfaces
+nav: Wireless
+summary: Bluetooth, Wi-Fi, satellite positioning, keyless entry and V2X each trust the air in a different way, and each needs a different defense.
+section: architecture
+order: 5
+level: Intermediate
+terms: [ble, uwb, keyless, gnss, v2x, pki, replay, authentication]
+mistakes:
+  - claim: "Encryption stops relay attacks on keyless entry."
+    fact: "A relay extends the range of a genuine key. The messages are valid, so the system has to check distance or intent."
+  - claim: "A signed V2X message is true."
+    fact: "The signature shows it came from an enrolled device. The content can still be wrong."
+sources: [checkoway, v2xsurvey, enisa]
+---
+
+## Compare the interfaces
+
+| Interface | Typical range | Main security question |
+| --- | --- | --- |
+| Bluetooth and Bluetooth Low Energy | Metres | What can a device do before and after pairing? |
+| Wi-Fi | Tens of metres | Who can join, and what can they reach? |
+| GNSS | Received from orbit | Is this position real? |
+| Keyless entry | Metres | Is the key really here, and does the owner want this? |
+| V2X | Hundreds of metres | Is the sender enrolled, and is the message plausible? |
+
+## Bluetooth and Wi-Fi
+
+**Purpose.** Phone calls, audio, internet for passengers, and sometimes workshop or factory connections.
+
+**Weaknesses, conceptually.** Outdated radio software, weak pairing, default or predictable passwords, and flat networks that let a passenger's laptop reach internal services.
+
+**Defensive controls.** Require confirmation on the vehicle screen for pairing. Give each vehicle a random password. Keep passenger Wi-Fi separate from vehicle services. Turn off radios and profiles that are not used. Include radio firmware in the update plan.
+
+## GNSS
+
+**Purpose.** Navigation, emergency call location, timekeeping and input to driver assistance.
+
+**Weaknesses, conceptually.** Signals arrive very faint, so they can be drowned out or imitated. Older civil signals carry no proof of origin.
+
+**Defensive controls.** Compare position with wheel speed, inertial sensors, maps and cameras. Treat sudden jumps in position or time as suspicious. Use signal authentication where the receiver and service support it. Do not let position alone unlock a safety function.
+
+## Keyless entry and passive start
+
+**Purpose.** The vehicle unlocks and starts when an authorised key or phone is nearby.
+
+**Weaknesses, conceptually.** The system assumes that a readable signal means a nearby key. Extending that signal breaks the assumption without breaking any cryptography. Weak or ageing algorithms are a separate problem.
+
+**Defensive controls.** Measure distance with ultra-wideband. Let the key sleep when it is not moving. Ask for intent, such as a button press or PIN to drive. Use current cryptography. Keep the immobiliser independent of the door system.
+
+## V2X communications
+
+**Purpose.** Vehicles and roadside equipment exchange information such as position, hazards and signal timing. Availability varies widely by region and model.
+
+**Weaknesses, conceptually.** False or misleading messages from an enrolled device, tracking through repeated identifiers, and overload in dense traffic.
+
+**Defensive controls.** Sign messages with short-lived certificates that change often, to limit tracking. Check plausibility against on-board sensors. Report and exclude misbehaving devices. Treat V2X as advice for the driver or system, never as the only source for a safety decision.
+
+## A practical example
+
+<Callout type="example">
+
+A driver assistance system receives a hazard warning: stationary vehicle, 200 metres ahead. The signature is valid. Radar and camera see an empty road. The system shows an advisory, does not brake on that message alone, and records the mismatch. If several vehicles report the same sender, the operator can investigate it.
+
+</Callout>

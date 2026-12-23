@@ -1,0 +1,81 @@
+---
+title: "ISO/SAE 21434: cybersecurity engineering"
+nav: ISO/SAE 21434
+summary: The main engineering standard for vehicle cybersecurity. It describes the activities, responsibilities and evidence expected from concept to decommissioning.
+section: regulations
+order: 2
+level: Intermediate
+reviewed: 2026-12-23
+facts:
+  - { label: Type, value: "Standard. Voluntary unless a contract requires it." }
+  - { label: Applies to, value: "Electrical and electronic systems in series-production road vehicles, and the organisations that build them." }
+  - { label: Current edition, value: "First edition, August 2021. A second edition was registered as a project on 2 October 2026." }
+  - { label: Access, value: "Paid document. This page is a summary in original wording and does not replace it." }
+terms: [item, tara, cybersecuritygoal, cybersecuritycase, cybersecurityclaim, cal, verification, validation]
+mistakes:
+  - claim: "The standard tells you which cipher or chip to use."
+    fact: "It sets out process and evidence. It does not prescribe technologies."
+  - claim: "Once the TARA is approved it is finished."
+    fact: "New vulnerabilities, design changes and field data all trigger a fresh look."
+  - claim: "Cybersecurity assurance levels are mandatory."
+    fact: "In the 2021 edition they appear only as an informative idea. A separate document, ISO/SAE PAS 8475, develops them."
+sources: [iso21434, iso21434ed2, iso8475, iso5112]
+---
+
+## Objective and scope
+
+ISO/SAE 21434 gives manufacturers and suppliers a shared vocabulary and a minimum set of activities. It covers the item in the vehicle and the organisation around it. It does not cover the design of backend servers in detail, although the risks they create for the vehicle still count.
+
+## How it is organised
+
+| Area | What the organisation does |
+| --- | --- |
+| Organisational management | Sets policy, assigns responsibility, builds culture and competence, runs audits |
+| Project management | Plans the work, tailors it with reasons, decides on reuse and off-the-shelf parts |
+| Distributed activities | Agrees with each supplier who does what, in a cybersecurity interface agreement |
+| Continual activities | Monitors for new information, evaluates events, analyses and manages vulnerabilities |
+| Concept | Defines the item, runs the TARA, sets goals and a cybersecurity concept |
+| Product development | Refines requirements, designs, integrates and verifies |
+| Validation | Confirms at vehicle level that the goals are right and are met |
+| Production | Builds the product without introducing new weaknesses |
+| Operations and maintenance | Responds to incidents and delivers updates |
+| End of support and decommissioning | Communicates the end of support and allows safe disposal |
+| TARA methods | Provides the risk assessment steps the other phases call on |
+
+## The line from risk to evidence
+
+<Flow
+  caption="Each step refers back to the one before it. The cybersecurity case collects the whole chain."
+  steps={[
+    { label: 'Item definition' },
+    { label: 'TARA' },
+    { label: 'Cybersecurity goals' },
+    { label: 'Requirements' },
+    { label: 'Verification', check: true },
+    { label: 'Validation', check: true },
+    { label: 'Cybersecurity case' },
+  ]}
+/>
+
+The [traceability page](/lifecycle/traceability/) follows one threat along this line.
+
+## Relationship to other documents
+
+- **UN R155** requires a management system and a risk assessment. This standard is a widely used way to organise both.
+- **ISO 26262** shares the lifecycle style, but starts from malfunctions instead of attackers.
+- **ISO/PAS 5112** helps auditors check cybersecurity processes against this standard.
+- **ISO/SAE PAS 8475** (assurance levels) and **TR 8477** (verification and validation) were approved and <Cite id="iso8475">expected to be published by the end of 2026</Cite>.
+
+<Callout type="verify">
+
+Check whether PAS 8475 and TR 8477 have been published. In October 2026 they were approved but not yet available. No public draft of the second edition exists, so treat claims about its content with care.
+
+</Callout>
+
+## A practical example
+
+<Callout type="example">
+
+A team plans to reuse a gateway from an earlier vehicle. Reuse does not remove the need for analysis. They compare the old and new environments and find that the new vehicle adds a Wi-Fi hotspot. The old assumption, "no wireless device can reach this network", no longer holds. The TARA is reopened for that path, and the rest is reused with a written justification.
+
+</Callout>

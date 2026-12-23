@@ -1,0 +1,51 @@
+---
+title: Insecure diagnostic access
+nav: Diagnostic access
+summary: "Diagnostic functions are powerful by design. The risk comes from offering them to anyone who can reach the connector or network."
+section: attack-vectors
+order: 4
+level: Intermediate
+layers: [Diagnostics, In-vehicle network, ECUs]
+terms: [uds, obd, doip, securediagnostics]
+sources: [iso14229, iso13400, nhtsa]
+---
+
+## In plain language
+
+Workshops need to read, test and reprogram. If the vehicle cannot tell a workshop from a stranger, those same functions become a way to change settings, copy data or prepare a theft.
+
+**Affected layers:** Diagnostics, in-vehicle network, ECUs.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Settings or software changed without permission |
+| Safety | Tests or changes active in the wrong vehicle state |
+| Privacy | Stored data copied through the port |
+| Operational | Warranty disputes, insurance problems, theft |
+
+## How to prevent it
+
+- Place a gateway between the port and internal networks.
+- Authenticate tools and users for sensitive functions, with permissions tied to one vehicle.
+- Block risky functions while the vehicle moves.
+- Remove or disable factory-only services before delivery.
+
+## How to notice it
+
+- Sensitive sessions outside working hours or away from a workshop.
+- Repeated failed access attempts.
+- Diagnostic traffic while driving.
+
+## Standards and practice
+
+Match access to risk, as in the [diagnostics page](/architecture/diagnostics/#matching-access-to-risk). Keep repair and inspection rights in view when restricting access.
+
+## Scenario
+
+<Callout type="example">
+
+An audit at Sample Motors finds that a test function used on the production line still works in customer cars. It was meant to be disabled at the last station, but nobody checked. The fix is a final line test that tries the function and fails the vehicle if it responds.
+
+</Callout>

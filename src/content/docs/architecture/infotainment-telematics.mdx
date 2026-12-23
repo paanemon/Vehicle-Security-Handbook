@@ -1,0 +1,65 @@
+---
+title: Infotainment and telematics
+nav: Infotainment and telematics
+summary: The two most connected computers in the vehicle. One faces the occupants, the other faces the internet, and both should be treated as exposed.
+section: architecture
+order: 4
+level: Intermediate
+terms: [ivi, tcu, attacksurface, tls, mutualauth, gateway, sbom]
+mistakes:
+  - claim: "Infotainment is only entertainment, so it carries little risk."
+    fact: "It holds personal data, runs a lot of third-party code and is often connected to vehicle networks."
+  - claim: "A private cellular network makes the link secure."
+    fact: "It reduces exposure. The vehicle and backend still need to authenticate each other."
+sources: [checkoway, nhtsa, enisa]
+---
+
+## Infotainment systems
+
+**Purpose.** Navigation, media, phone integration, settings and apps.
+
+**Security-relevant properties.** These systems often run a general-purpose operating system with millions of lines of code. They process media files, web content and data from phones. They store contacts, locations and account tokens.
+
+**Weaknesses, conceptually.** Outdated components, parsers that mishandle malformed files, apps with too many rights, and connections to vehicle networks that are wider than needed.
+
+**Defensive controls:**
+
+- Run apps in a sandbox with only the permissions they need.
+- Isolate media and web processing from system functions.
+- Send vehicle commands through a narrow, checked interface to the gateway.
+- Keep a [software bill of materials](/labs/sbom-review/) and update regularly.
+- Offer a reset that erases personal data before the vehicle is sold.
+
+## Telematics and cellular connectivity
+
+**Purpose.** Emergency calls, remote services, vehicle health data, and often the path for software updates.
+
+**Security-relevant properties.** The unit is reachable over long distances and is always on. It stands between the internet and the gateway. Every vehicle of a type has the same one, so a remote weakness scales.
+
+**Weaknesses, conceptually.** Services listening on the cellular side, trust in the network instead of the server, credentials shared across vehicles, and weak separation between modem and application processor.
+
+**Defensive controls:**
+
+- Accept no unsolicited inbound connections. Let the vehicle start the session.
+- Use TLS with authentication on both sides and a unique identity per vehicle.
+- Separate the modem from the application processor and treat the modem as untrusted.
+- Keep keys in an HSM or secure element.
+- Restrict outbound traffic to known destinations and monitor it.
+
+## Keeping them apart
+
+<Zones
+  caption="Compromise of an exposed unit should stop at the gateway."
+  zones={[
+    { name: 'Exposed units', kind: 'edge', items: ['Infotainment', 'Telematics unit'], crossing: 'A short list of allowed messages, such as "set cabin temperature". No raw access to a bus.' },
+    { name: 'Protected functions', kind: 'inside', items: ['Body domain', 'Drive domain', 'Driver assistance'] },
+  ]}
+/>
+
+## A practical example
+
+<Callout type="example">
+
+An app wants to show tyre pressure. The first proposal gives it read access to the vehicle bus. The accepted design gives it a service that returns four pressure values and nothing else. The app gets what it needs, and a weakness in it cannot send anything to the vehicle.
+
+</Callout>

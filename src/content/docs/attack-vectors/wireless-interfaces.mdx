@@ -1,0 +1,51 @@
+---
+title: Exposed wireless interfaces
+nav: Wireless interfaces
+summary: "Radio links let people reach a vehicle without touching it. Every service that answers before authentication is part of the attack surface."
+section: attack-vectors
+order: 1
+level: Intermediate
+layers: [Wireless, Connected units]
+terms: [attacksurface, ble, authentication, fuzzing]
+sources: [checkoway, r155original, enisa]
+---
+
+## In plain language
+
+A modem, Bluetooth chip or key receiver has to process signals before it knows who sent them. If that early processing has a flaw, or if a service answers strangers, distance no longer protects the vehicle.
+
+**Affected layers:** Wireless, connected units.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | A foothold on a connected unit |
+| Safety | Driver distraction, or a path towards other functions if isolation is weak |
+| Privacy | Contacts, calls or location exposed |
+| Operational | Radio functions fail, or recalls are needed |
+
+## How to prevent it
+
+- Turn off radios, profiles and services that are not needed.
+- Require user confirmation and strong pairing before exposing any function.
+- Isolate radio processing from the rest of the unit.
+- Include radio firmware in the update plan, because chip suppliers release fixes too.
+
+## How to notice it
+
+- Repeated failed pairing or connection attempts.
+- Unexpected restarts of a radio component.
+- Connections at times or places that do not match normal use.
+
+## Standards and practice
+
+Fuzz testing of wireless parsers in a shielded lab belongs in verification. UN R155 Annex 5 lists external connectivity as a threat group.
+
+## Scenario
+
+<Callout type="example">
+
+A rental company finds that its vans accept Bluetooth pairing from any phone while the ignition is on. Previous customers can still see the contact list of the current one. The fix requires a tap on the vehicle screen for each new device and clears paired phones when a rental ends.
+
+</Callout>

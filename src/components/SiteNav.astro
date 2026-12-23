@@ -1,0 +1,106 @@
+---
+/** Full page tree, used in the desktop sidebar and the phone menu. */
+import { sections, extraPages } from '../site.config';
+import { getDocs, docPath } from '../lib/docs';
+import { url } from '../lib/url';
+interface Props {
+  label: string;
+}
+const docs = await getDocs();
+const path = Astro.url.pathname;
+const current = (p: string) => (path === url(p) ? 'page' : undefined);
+---
+
+<nav aria-label={Astro.props.label}>
+  {sections.map((s) => (
+    <details open={path.startsWith(url(`/${s.id}/`))}>
+      <summary>{s.title}</summary>
+      <ul>
+        {docs
+          .filter((d) => d.data.section === s.id)
+          .map((d) => (
+            <li>
+              <a href={url(docPath(d))} aria-current={current(docPath(d))}>
+                {d.data.nav}
+              </a>
+            </li>
+          ))}
+      </ul>
+    </details>
+  ))}
+  <ul class="extra">
+    {extraPages.map((p) => (
+      <li>
+        <a href={url(p.path)} aria-current={current(p.path)}>
+          {p.nav}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  nav {
+    line-height: 1.35;
+  }
+  summary {
+    font-weight: 700;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    color: var(--accent);
+    padding-inline: 0.4rem;
+  }
+  details[open] > summary::after {
+    content: '\2212';
+  }
+  summary:hover {
+    color: var(--accent);
+  }
+  ul {
+    list-style: none;
+    padding: 0 0 0.6rem;
+    margin-left: 0.3rem;
+    border-left: 1px solid var(--line);
+  }
+  ul.extra {
+    border: 0;
+    margin: 0;
+    font-weight: 700;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  ul.extra a {
+    padding-left: 0;
+    color: var(--ink);
+    min-height: 44px;
+  }
+  a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  a[aria-current],
+  ul.extra a[aria-current] {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  @media (max-width: 1139px) {
+    a {
+      min-height: 44px;
+    }
+  }
+</style>

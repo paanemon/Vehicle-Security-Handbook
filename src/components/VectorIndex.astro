@@ -1,0 +1,91 @@
+---
+/** Attack vector list with a filter by ecosystem layer. */
+import { getSection, docPath } from '../lib/docs';
+import { url } from '../lib/url';
+const pages = (await getSection('attack-vectors')).filter((d) => d.id !== 'attack-vectors');
+const layers = [...new Set(pages.flatMap((p) => p.data.layers))].sort();
+---
+
+<div data-vectors>
+  <div class="filter">
+    <label for="layer">Show weaknesses that affect</label>
+    <select id="layer" class="field">
+      <option value="">Every layer</option>
+      {layers.map((l) => (
+        <option value={l}>{l}</option>
+      ))}
+    </select>
+    <p role="status" data-count>
+      {pages.length} categories
+    </p>
+  </div>
+  <ul class="vectors">
+    {pages.map((d) => (
+      <li data-layers={d.data.layers.join('|')}>
+        <a href={url(docPath(d))}>{d.data.title}</a>
+        <p>{d.data.summary}</p>
+        <p class="layers">Affects: {d.data.layers.join(', ')}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+  label {
+    font-weight: 650;
+  }
+  select {
+    width: auto;
+    max-width: 100%;
+  }
+  .vectors {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+    margin-top: 1.2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    column-gap: 2rem;
+  }
+  li {
+    border-top: 1px solid var(--line);
+    padding-block: 0.9rem 1.1rem;
+  }
+  li[hidden] {
+    display: none;
+  }
+  a {
+    font-weight: 700;
+    font-size: 1.08rem;
+  }
+  li p {
+    line-height: 1.5;
+    margin-top: 0.25rem;
+  }
+  .layers,
+  .filter p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+</style>
+
+<script>
+  for (const box of document.querySelectorAll('[data-vectors]')) {
+    const select = box.querySelector('select')!;
+    const count = box.querySelector('[data-count]')!;
+    const items = [...box.querySelectorAll<HTMLElement>('li')];
+    select.addEventListener('change', () => {
+      items.forEach(
+        (i) => (i.hidden = !!select.value && !i.dataset.layers!.split('|').includes(select.value)),
+      );
+      const n = items.filter((i) => !i.hidden).length;
+      count.textContent = `${n} ${n === 1 ? 'category' : 'categories'}`;
+    });
+  }
+</script>

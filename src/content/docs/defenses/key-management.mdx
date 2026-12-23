@@ -1,0 +1,96 @@
+---
+title: Cryptography and key management
+nav: Cryptography and keys
+summary: What encryption and authentication codes can do for a vehicle, and the less visible work of creating, storing, replacing and retiring keys.
+section: defenses
+order: 2
+level: Advanced
+terms: [mac, cmac, freshness, hsm, hse, secureelement, pki, ca, tls, rot]
+mistakes:
+  - claim: "Encrypted means protected against change."
+    fact: "Encryption hides content. Detecting change needs authentication, or a mode that combines both."
+  - claim: "Our algorithm is safer because nobody knows it."
+    fact: "Secret designs tend to be found and broken. Use published, reviewed algorithms and keep only the keys secret."
+sources: [sp80057, autosarSecoc, iso21434]
+---
+
+## Encryption in transit and at rest
+
+<Control
+  type="Preventive"
+  protects="Reading of data on a link or in storage"
+  limits="Does not prove who sent the data. Useless if the key is stored beside the data."
+  where="Backend links, stored personal data, keys and valuable firmware"
+>
+
+Data is transformed with a key so that only a holder of the right key can read it. On networks this usually means TLS. In storage it means a key bound to the device's security hardware.
+
+</Control>
+
+## Message authentication and integrity protection
+
+<Control
+  type="Preventive and detective"
+  protects="Forged, altered and replayed messages"
+  limits="Costs bandwidth and time. A compromised node that holds the key can still create valid messages."
+  where="Safety- and theft-relevant messages between ECUs, remote commands"
+>
+
+The sender computes a short code over the message and a freshness value with a secret key. The receiver repeats the calculation. Inside the vehicle, symmetric codes such as CMAC are common because they are fast. Where one party must prove something to many, digital signatures fit better.
+
+</Control>
+
+## Hardware protection: HSM, HSE and secure element
+
+<Control
+  type="Preventive"
+  protects="Extraction and misuse of keys by software on the same unit"
+  limits="Protects the key, not the decision to use it. Compromised software may still ask the module to sign."
+  where="Any ECU that holds long-term keys. Use a secure element where physical attack is a concern."
+>
+
+Keys live in a separate protected area. Software asks for an operation and receives the result but never the key. The [ECU page](/architecture/ecu-and-boot/#three-kinds-of-security-hardware) explains how the three differ.
+
+</Control>
+
+## Certificates and PKI
+
+<Control
+  type="Preventive and responsive"
+  protects="Trust in the wrong public key"
+  limits="A compromised authority undermines everything below it. Revocation is hard for vehicles that are often offline."
+  where="Backend links, workshop tools, V2X, charging, software signing"
+>
+
+A certificate authority signs statements that link an identity to a public key. Devices trust the authority and so can check any certificate it issued. A hierarchy with an offline root limits the damage if a lower authority is lost.
+
+</Control>
+
+## The life of a key
+
+<Flow
+  caption="Plan every stage before launch. The ones on the right are most often forgotten."
+  steps={[
+    { label: 'Generate', note: 'In protected hardware, with good randomness' },
+    { label: 'Provision', note: 'At an isolated production station' },
+    { label: 'Use', note: 'One purpose per key' },
+    { label: 'Rotate', note: 'On schedule and after suspicion', check: true },
+    { label: 'Revoke', note: 'When exposed or stolen', check: true },
+    { label: 'Destroy', note: 'At scrapping, resale or replacement' },
+  ]}
+/>
+
+### Questions to settle early
+
+- Is any key valid for more than one vehicle? If so, what happens when it leaks?
+- Who can sign a software release, and can one person do it alone?
+- How does a replacement part receive its keys in an independent workshop?
+- How will algorithms be replaced during the vehicle's life, including a move to post-quantum cryptography?
+
+## A practical example
+
+<Callout type="example">
+
+A team stores one message key in all brake controllers because it simplifies spare parts. The TARA shows that one opened unit would expose every vehicle. They switch to per-vehicle keys and add a pairing step for replacements. The workshop process grows by four minutes, and the service team signs off on that cost.
+
+</Callout>

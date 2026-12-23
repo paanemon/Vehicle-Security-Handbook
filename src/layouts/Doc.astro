@@ -1,0 +1,103 @@
+---
+/** Page shell for everything except the homepage: breadcrumbs, sidebar, contents list. */
+import Base from './Base.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Toc from '../components/Toc.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: { path: string; nav: string }[];
+  headings?: { slug: string; text: string }[];
+}
+const { title, description, crumbs = [], headings = [] } = Astro.props;
+const hasToc = headings.length > 1;
+---
+
+<Base title={title} description={description}>
+  <div class:list={['wrap', 'shell', { hasToc }]}>
+    <aside>
+      <SiteNav label="Sections" />
+    </aside>
+    <main id="content" tabindex="-1">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <ol>
+          <li>
+            <a href={url('/')}>Home</a>
+          </li>
+          {crumbs.map((c) => (
+            <li>
+              <a href={url(c.path)}>{c.nav}</a>
+            </li>
+          ))}
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+      <slot />
+    </main>
+    {hasToc && <Toc headings={headings} />}
+  </div>
+</Base>
+
+<style>
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main {
+    padding-block: 1.4rem 2rem;
+  }
+  main:focus {
+    outline: none;
+  }
+  aside {
+    display: none;
+    position: sticky;
+    top: var(--header);
+    align-self: start;
+    max-height: calc(100vh - var(--header));
+    overflow-y: auto;
+    padding: 1.4rem 0.6rem 2rem 4px;
+  }
+  @media (min-width: 960px) {
+    .shell {
+      grid-template-columns: 15.5rem minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+    aside {
+      display: block;
+    }
+  }
+  @media (min-width: 1240px) {
+    .shell.hasToc {
+      grid-template-columns: 15.5rem minmax(0, 1fr) 13.5rem;
+    }
+  }
+  .crumbs ol {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .crumbs li {
+    padding-block: 0.5rem;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-inline: 0.5rem;
+  }
+</style>
+
+<script>
+  // Lets the homepage route mark pages that were opened in this browser.
+  try {
+    const seen = new Set(JSON.parse(localStorage.getItem('opened') ?? '[]') as string[]);
+    seen.add(location.pathname);
+    localStorage.setItem('opened', JSON.stringify([...seen]));
+  } catch {
+    // Storage can be blocked. Nothing else depends on it.
+  }
+</script>

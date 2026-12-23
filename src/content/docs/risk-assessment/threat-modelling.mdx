@@ -1,0 +1,84 @@
+---
+title: Threat modelling and related concepts
+nav: Threat modelling
+summary: Attack trees, STRIDE, attack surface analysis, misuse cases and the cybersecurity case. What each one adds to a TARA, and where each one stops.
+section: risk-assessment
+order: 3
+level: Advanced
+terms: [attacktree, attackpath, stride, attacksurface, trustboundary, residualrisk, cybersecuritycase, defenseindepth]
+mistakes:
+  - claim: "Running STRIDE is the same as doing a TARA."
+    fact: "STRIDE helps you list threats. It does not rate impact or feasibility, and it does not decide treatment."
+  - claim: "A longer threat list is a better one."
+    fact: "Fifty near-identical threats hide the three that matter. Group them by the control that would stop them."
+sources: [stride, iso21434, sp80030, checkoway]
+---
+
+## Which method answers which question
+
+| Method | Question it answers | Use it when |
+| --- | --- | --- |
+| Attack surface analysis | Where can someone touch the system? | You are starting out or adding an interface |
+| STRIDE | What kinds of threat apply at each element? | You have a data flow diagram |
+| Misuse and abuse cases | How could a feature be used against its purpose? | You are writing requirements with product owners |
+| Attack trees | Which combinations of weaknesses reach a goal? | You need to compare paths and place controls |
+| Cybersecurity case | Why should anyone believe this is secure enough? | You are preparing for release or audit |
+
+## Attack surface analysis
+
+List every interface, then note who can reach it, from how far, and what it exposes before authentication. Include temporary ones: factory test connectors, workshop tools and debug ports on prototypes. The smaller and better understood the list, the easier the rest becomes.
+
+## Trust boundaries and assumptions
+
+A trust boundary is a line where data arrives from someone you trust less. At each one, ask what is checked and by whom. Every unchecked crossing rests on an assumption, so write the assumption down and give it an owner.
+
+## STRIDE for vehicles
+
+| Threat type | Property at risk | Vehicle example |
+| --- | --- | --- |
+| Spoofing | Authenticity | A device pretends to be an authorised workshop tool |
+| Tampering | Integrity | A calibration file is altered between supplier and factory |
+| Repudiation | Accountability | A diagnostic action leaves no record of who did it |
+| Information disclosure | Confidentiality | Trip data stays on a rental car's screen |
+| Denial of service | Availability | A flooded network delays a useful message |
+| Elevation of privilege | Authorisation | An app gains rights meant for system software |
+
+STRIDE came from desktop and server software. It has no category for physical harm, so carry each finding into a damage scenario and rate safety there.
+
+## Attack trees
+
+An attack tree puts the attacker's goal at the top and splits it into sub-goals. **OR** branches are alternatives. **AND** branches must all succeed. A defensive tree stays at the level of weaknesses:
+
+- **Goal: a remote command is executed without the owner's consent**
+  - OR: the owner's account is taken over
+    - AND: the password is known, *and* there is no second factor
+  - OR: the backend accepts a command for the wrong vehicle
+    - Missing ownership check
+  - OR: the vehicle accepts a command the backend did not send
+    - AND: message authentication is missing or its key is exposed, *and* freshness is not checked
+
+Reading it is simple. A control on an AND branch blocks that whole branch. OR branches need one each. Here, a second factor does nothing about the missing ownership check.
+
+## Misuse and abuse cases
+
+Take a normal use case and rewrite it from a hostile or careless point of view.
+
+- **Use case:** as an owner, I share access with a family member.
+- **Abuse case:** a former partner keeps access after a separation and tracks the vehicle.
+- **Requirement:** the owner can see and remove every shared key, and the vehicle confirms the removal.
+
+This finds problems that component-level analysis misses, especially privacy and personal safety.
+
+## Risk acceptance and residual risk
+
+Accepting a risk is a decision with a name and a date. Record what was accepted, on which assumptions, who approved it and what would reopen it. If nobody is willing to sign, the risk is not acceptable.
+
+## Cybersecurity case and evidence
+
+The cybersecurity case is the argument that brings it together. A useful one can be read in three layers:
+
+1. **Claim:** the item is adequately protected for its intended use.
+2. **Argument:** all risks were identified with this method, and each was treated in this way.
+3. **Evidence:** the TARA, design reviews, test reports, supplier agreements and the plan for operation.
+
+A reviewer should be able to pick any claim and reach its evidence within a few steps.

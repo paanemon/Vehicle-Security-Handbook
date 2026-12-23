@@ -1,0 +1,87 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { url } from '../lib/url';
+const repo = import.meta.env.PUBLIC_REPO_URL as string | undefined;
+---
+
+<Doc
+  title="About this handbook"
+  description="Who the handbook is for, how its content is checked, its safety limits and how to report an error."
+  headings={[
+    { slug: 'audience', text: 'Who it is for' },
+    { slug: 'accuracy', text: 'How content is checked' },
+    { slug: 'safety', text: 'What it leaves out' },
+    { slug: 'disclosure', text: 'Reporting a vulnerability' },
+    { slug: 'errors', text: 'Reporting an error here' },
+    { slug: 'data', text: 'Data stored by this site' },
+  ]}
+>
+  <h1>About this handbook</h1>
+  <div class="prose">
+    <h2 id="audience">Who it is for</h2>
+    <p>
+      Students, embedded and software engineers moving into security, and practitioners who want a reference.
+      Each page shows its level. Beginner pages assume no security background. Advanced pages assume you know
+      what an ECU does and have seen a risk assessment.
+    </p>
+    <h2 id="accuracy">How content is checked</h2>
+    <ul>
+      <li>Regulation pages carry the date they were last compared with their sources.</li>
+      <li>
+        Each reference is labelled as regulation, standard, guidance, research, community, database or vendor.
+      </li>
+      <li>A reference that was not looked up during the last review is flagged beside the link.</li>
+      <li>A statement that needs confirming sits in a box titled "Confirm before relying on this".</li>
+      <li>Standards are summarised in original wording. Paid standards are not reproduced.</li>
+    </ul>
+    <p>
+      This handbook is not legal advice and does not replace an official text or a technical service's
+      opinion.
+    </p>
+    <h2 id="safety">What it leaves out</h2>
+    <p>
+      Attack categories are described so that defenders can recognise and prevent them. The site does not
+      explain how to compromise a vehicle, bypass an immobiliser, misuse diagnostic functions or interfere
+      with a safety system. Every scenario, supplier and dataset in the examples and labs is invented.
+    </p>
+    <h2 id="disclosure">Reporting a vulnerability</h2>
+    <p>If you believe you have found a weakness in a vehicle or service:</p>
+    <ol>
+      <li>
+        Stop once you have enough to describe the problem. Do not test on public roads or on vehicles you do
+        not own.
+      </li>
+      <li>Look for the maker's disclosure policy or security contact and report privately.</li>
+      <li>Agree a timeline. If you get no answer, a coordination center such as CERT/CC can help.</li>
+      <li>Publish only once people can protect themselves.</li>
+    </ol>
+    <p>
+      The <a href="https://certcc.github.io/CERT-Guide-to-CVD/">CERT guide to coordinated disclosure</a>{' '}
+      covers each step, and the{' '}
+      <a href={url('/defenses/monitoring-response/')}>monitoring and response page</a> shows the maker's side.
+    </p>
+    <h2 id="errors">Reporting an error here</h2>
+    {repo ? (
+      <p>
+        <a href={`${repo}/issues`}>Open an issue in the project repository</a> with the page, the statement
+        and a source for the correction.
+      </p>
+    ) : (
+      <p>
+        Open an issue in the project's repository with the page, the statement and a source for the
+        correction.
+      </p>
+    )}
+    <h2 id="data">Data stored by this site</h2>
+    <p>
+      There are no accounts, cookies or analytics. Your theme, lab checklists and list of opened pages are
+      kept in this browser and are not sent anywhere.
+    </p>
+  </div>
+</Doc>
+
+<style>
+  h1 {
+    margin-block: 0.8rem 1rem;
+  }
+</style>

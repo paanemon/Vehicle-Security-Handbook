@@ -1,0 +1,48 @@
+---
+title: Common automotive attack vectors
+nav: Overview
+summary: Thirteen categories of weakness, explained so that you can recognise them in a design review and choose a control.
+section: attack-vectors
+order: 0
+level: Beginner
+terms: [attacksurface, attackpath, vulnerability, damagescenario, defenseindepth]
+mistakes:
+  - claim: "Most attacks on vehicles aim to crash them."
+    fact: "Theft, fraud, data access and service disruption are more common motives. Safety still comes first in the assessment, because the harm is worse."
+  - claim: "One strong control is enough."
+    fact: "Real incidents tend to chain several small weaknesses. Layers break the chain in more than one place."
+sources: [checkoway, koscher, r155original, nhtsa]
+---
+
+<Callout type="safety">
+
+These pages explain causes, consequences, detection and mitigation. They contain no procedures for attacking a vehicle or service, and every scenario is fictional.
+
+</Callout>
+
+## How to use these pages
+
+Pick a layer of the system you work on. For each category that applies, ask three questions in your next design review:
+
+1. Is this weakness possible in our design, and on what assumption would we say no?
+2. Which control would stop it, and which would notice it?
+3. Where is the evidence?
+
+## Browse by affected layer
+
+<VectorIndex />
+
+## How weaknesses combine
+
+A single weakness rarely causes serious harm alone. This fictional chain shows how four modest ones add up, and how any one of four controls would have ended it.
+
+| Step | Weakness | Control that breaks the chain |
+| --- | --- | --- |
+| 1 | An outdated media component mishandles a file | [Track and update components](/attack-vectors/third-party-software/) |
+| 2 | The media process has more rights than it needs | [Least privilege](/defenses/identity-access/) |
+| 3 | The gateway forwards every message from infotainment | [Gateway filtering](/defenses/network-security/) |
+| 4 | The receiving ECU trusts any message with the right identifier | [Message authentication](/defenses/network-security/) |
+
+## Responsible disclosure
+
+If you find a weakness in a real product, report it privately to the maker. The [about page](/about/#disclosure) lists the steps.

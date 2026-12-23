@@ -1,0 +1,66 @@
+---
+title: "Diagnostic interfaces: OBD-II, UDS and DoIP"
+nav: Diagnostics
+summary: Diagnostics keep vehicles repairable and inspectable. They also offer powerful functions through a standard connector, so access has to match the task.
+section: architecture
+order: 3
+level: Intermediate
+terms: [obd, uds, doip, authentication, authorization, gateway, leastprivilege, securediagnostics]
+mistakes:
+  - claim: "The diagnostic port should be removed for security."
+    fact: "It is needed for repair and required for emissions inspection in many markets. The aim is controlled access."
+  - claim: "Being plugged in proves the user is a technician."
+    fact: "Physical access is not identity. Sensitive functions need authentication and a record."
+sources: [iso14229, iso13400, nhtsa, checkoway]
+---
+
+## The three layers
+
+| Term | What it is | Compare it to |
+| --- | --- | --- |
+| OBD-II | A connector and a basic set of emissions-related services | The socket and a short public phrasebook |
+| UDS | A rich set of diagnostic services defined in ISO 14229 | The full language used by workshops and factories |
+| DoIP | A way to carry diagnostics over Ethernet or Wi-Fi, defined in ISO 13400 | A faster road for the same language |
+
+## OBD-II
+
+**Purpose.** It lets inspectors and owners read emissions data and fault codes with a common tool.
+
+**Security-relevant properties.** The port is easy to reach from the driver's seat. On older designs it connects straight to internal buses. Small wireless adapters can stay plugged in for months and turn a local port into a remote one.
+
+**Defensive controls.** Put a gateway between the port and the internal networks. Allow the legally required services and restrict the rest. Limit what works while the vehicle is moving.
+
+## UDS
+
+**Purpose.** UDS lets a tool read data, run tests, change settings and reprogram an ECU.
+
+**Security-relevant properties.** Services differ greatly in risk. Reading a part number is harmless. Writing firmware is not. The standard offers access control mechanisms, including certificate-based authentication in newer editions.
+
+**Weaknesses, conceptually.** Access checks that are the same for all vehicles, that rely on a secret algorithm, or that do not limit repeated attempts. Services meant for the factory that remain active on the road.
+
+**Defensive controls.** Authenticate the tool and user, grant only the services their role needs, limit time and attempts, and log each session.
+
+## DoIP
+
+**Purpose.** Ethernet makes it practical to update large ECUs and to diagnose a vehicle over a network.
+
+**Security-relevant properties.** Because it uses IP, it can be reached further away than a cable if the network allows it.
+
+**Defensive controls.** Use TLS as described in newer editions of the standard. Keep the diagnostic service closed until it is needed. Never expose it on a guest or public network.
+
+## Matching access to risk
+
+| Function group | Example | Suggested access |
+| --- | --- | --- |
+| Public | Emissions fault codes | Open, as law requires |
+| Routine | Service reset, live data | Authenticated workshop |
+| Sensitive | Key learning, calibration | Named user, online authorisation, logged |
+| Critical | Firmware programming | As above, plus signed software and a safe vehicle state |
+
+## A practical example
+
+<Callout type="example">
+
+An independent workshop needs to pair a replacement control unit. The technician signs in and the tool requests a permission for this vehicle, this function and the next 30 minutes. The vehicle verifies the permission, runs the function and records it. A copied permission is useless on any other vehicle.
+
+</Callout>

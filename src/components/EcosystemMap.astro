@@ -1,0 +1,363 @@
+---
+/**
+ * Homepage map of the vehicle ecosystem. Buttons select a part, the panel explains it.
+ * Rows 2 to 6 sit on a top-view car. Links use a 300 x 600 grid: 100 units per cell.
+ */
+import { url } from '../lib/url';
+
+interface Part {
+  id: string;
+  name: string;
+  /** Grid position: column (0 = full width) and row. */
+  col: 0 | 1 | 2 | 3;
+  row: number;
+  kind: 'outside' | 'edge' | 'inside';
+  does: string;
+  asks: string;
+  link: { path: string; text: string };
+}
+
+const parts: Part[] = [
+  {
+    id: 'ota',
+    name: 'OTA update service',
+    col: 1,
+    row: 1,
+    kind: 'outside',
+    does: 'Builds, signs and distributes software for vehicles in the field.',
+    asks: 'Can the vehicle prove an update is genuine, current and meant for it, even if the server is compromised?',
+    link: { path: '/defenses/software-updates/', text: 'Secure software updates' },
+  },
+  {
+    id: 'cloud',
+    name: 'Cloud and backend',
+    col: 2,
+    row: 1,
+    kind: 'outside',
+    does: 'Holds accounts, vehicle data and remote services. It talks to many vehicles at once.',
+    asks: 'What limits the damage to the fleet if one account or service is taken over?',
+    link: { path: '/architecture/cloud-ota-supply-chain/', text: 'Cloud, OTA and supply chain' },
+  },
+  {
+    id: 'app',
+    name: 'Mobile app',
+    col: 3,
+    row: 1,
+    kind: 'outside',
+    does: 'Lets the owner lock, locate or precondition the vehicle from a phone.',
+    asks: 'Does the backend check that this user may send this command to this vehicle?',
+    link: { path: '/attack-vectors/mobile-and-cloud/', text: 'Mobile app and cloud compromise' },
+  },
+  {
+    id: 'wireless',
+    name: 'Bluetooth, Wi-Fi, key',
+    col: 1,
+    row: 2,
+    kind: 'edge',
+    does: 'Short-range radio for phones, hotspots and keyless entry.',
+    asks: 'What can a nearby device reach before it has been paired and authenticated?',
+    link: { path: '/architecture/wireless/', text: 'Wireless interfaces' },
+  },
+  {
+    id: 'tcu',
+    name: 'Telematics unit (TCU)',
+    col: 2,
+    row: 2,
+    kind: 'edge',
+    does: 'Connects the vehicle to the cellular network and the backend.',
+    asks: 'If the modem side is compromised, what stops it from sending messages to driving functions?',
+    link: { path: '/risk-assessment/worked-example/', text: 'TARA for a telematics unit' },
+  },
+  {
+    id: 'gnss',
+    name: 'GNSS and V2X',
+    col: 3,
+    row: 2,
+    kind: 'edge',
+    does: 'Receives satellite positions and, on some vehicles, messages from other road users.',
+    asks: 'How does the vehicle notice a position or message that does not fit its other sensors?',
+    link: { path: '/architecture/wireless/#v2x-communications', text: 'V2X communications' },
+  },
+  {
+    id: 'ivi',
+    name: 'Infotainment',
+    col: 1,
+    row: 3,
+    kind: 'edge',
+    does: 'Runs navigation, media and apps, often on a general-purpose operating system.',
+    asks: 'Is this large, frequently exposed computer kept apart from vehicle control networks?',
+    link: { path: '/architecture/infotainment-telematics/', text: 'Infotainment and telematics' },
+  },
+  {
+    id: 'diag',
+    name: 'Diagnostic port',
+    col: 3,
+    row: 3,
+    kind: 'edge',
+    does: 'Gives workshops and inspectors access to fault codes, tests and reprogramming.',
+    asks: 'Who is connected, what may they do, and is it recorded?',
+    link: { path: '/architecture/diagnostics/', text: 'Diagnostic interfaces' },
+  },
+  {
+    id: 'gateway',
+    name: 'Central gateway',
+    col: 0,
+    row: 4,
+    kind: 'edge',
+    does: 'Joins the internal networks and decides which messages may cross.',
+    asks: 'Does it allow only the messages that are needed, and report the ones it blocks?',
+    link: { path: '/defenses/network-security/', text: 'In-vehicle network security' },
+  },
+  {
+    id: 'body',
+    name: 'Body ECUs',
+    col: 1,
+    row: 5,
+    kind: 'inside',
+    does: 'Control doors, lights, windows and climate, often over CAN and LIN.',
+    asks: 'Can a simple ECU send messages that a more critical one will act on?',
+    link: { path: '/architecture/in-vehicle-networks/', text: 'In-vehicle networks' },
+  },
+  {
+    id: 'chassis',
+    name: 'Drive and chassis ECUs',
+    col: 2,
+    row: 5,
+    kind: 'inside',
+    does: 'Control propulsion, braking and steering. Safety requirements are highest here.',
+    asks: 'Are the messages these ECUs act on authenticated, fresh and plausible?',
+    link: { path: '/architecture/ecu-and-boot/', text: 'ECU architecture and boot' },
+  },
+  {
+    id: 'adas',
+    name: 'Driver assistance ECUs',
+    col: 3,
+    row: 5,
+    kind: 'inside',
+    does: 'Combine camera, radar and map data to support or automate driving.',
+    asks: 'How does the system behave when one of its inputs cannot be trusted?',
+    link: { path: '/risk-assessment/threat-modelling/', text: 'Threat modelling' },
+  },
+  {
+    id: 'sensors',
+    name: 'Sensors and actuators',
+    col: 0,
+    row: 6,
+    kind: 'inside',
+    does: 'Measure the world and act on it: cameras, wheel speed sensors, brakes, motors.',
+    asks: 'What physical effect follows from a wrong value, and which other signal would reveal it?',
+    link: { path: '/risk-assessment/tara-steps/', text: 'TARA step by step' },
+  },
+];
+
+/** Links as [part, part, path] on the 300 x 600 grid. */
+const links: [string, string, string][] = [
+  ['ota', 'cloud', 'M50 50H150'],
+  ['app', 'cloud', 'M250 50H150'],
+  ['cloud', 'tcu', 'M150 50V150'],
+  ['wireless', 'ivi', 'M50 150V250'],
+  ['tcu', 'gnss', 'M150 150H250'],
+  ['tcu', 'gateway', 'M150 150V350'],
+  ['ivi', 'gateway', 'M50 250V350'],
+  ['diag', 'gateway', 'M250 250V350'],
+  ['gateway', 'body', 'M50 350V450'],
+  ['gateway', 'chassis', 'M150 350V450'],
+  ['gateway', 'adas', 'M250 350V450'],
+  ['body', 'sensors', 'M50 450V550'],
+  ['chassis', 'sensors', 'M150 450V550'],
+  ['adas', 'sensors', 'M250 450V550'],
+];
+const first = 'gateway';
+---
+
+<div class="eco" data-eco>
+  <div class="map" role="group" aria-label="Vehicle ecosystem. Select a part to read about it.">
+    <svg class="car" viewBox="0 0 200 330" aria-hidden="true">
+      <path d="M52 14C70 5 130 5 148 14C166 23 172 48 173 78L175 262C175 296 164 316 142 322C122 326 78 326 58 322C36 316 25 296 25 262L27 78C28 48 34 23 52 14Z"></path>
+      <path class="glass" d="M44 100C70 84 130 84 156 100L146 134C124 126 76 126 54 134Z"></path>
+      <path class="glass" d="M56 262C78 268 122 268 144 262L152 288C126 296 74 296 48 288Z"></path>
+      <path class="detail" d="M27 112L12 118L14 130L27 128M173 112L188 118L186 130L173 128"></path>
+      <path class="detail" d="M58 24C46 32 41 42 40 52M142 24C154 32 159 42 160 52"></path>
+    </svg>
+    <svg class="links" viewBox="0 0 300 600" preserveAspectRatio="none" aria-hidden="true">
+      {links.map(([a, b, d]) => (
+        <path d={d} data-ends={`${a} ${b}`} />
+      ))}
+    </svg>
+    {parts.map((p) => (
+      <button
+        type="button"
+        class:list={['part', p.kind, { wide: p.col === 0 }]}
+        style={`grid-column:${p.col === 0 ? '1 / -1' : p.col};grid-row:${p.row}`}
+        data-part={p.id}
+        aria-pressed={p.id === first ? 'true' : 'false'}
+      >
+        {p.name}
+      </button>
+    ))}
+  </div>
+  <div class="panel" aria-live="polite">
+    {parts.map((p) => (
+      <div data-panel={p.id} hidden={p.id !== first}>
+        <h2>{p.name}</h2>
+        <p>{p.does}</p>
+        <p>
+          <strong>Ask:</strong> {p.asks}
+        </p>
+        <p>
+          <a href={url(p.link.path)}>{p.link.text}</a>
+        </p>
+      </div>
+    ))}
+  </div>
+  <p class="key">
+    <span class="k outside">Outside the vehicle</span>
+    <span class="k edge">Trust boundary</span>
+    <span class="k inside">Inside the vehicle</span>
+  </p>
+</div>
+
+<style>
+  .eco {
+    display: contents;
+  }
+  .map {
+    grid-area: map;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(6, clamp(74px, 11.6vh, 98px));
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    max-width: 660px;
+    margin-inline: auto;
+  }
+  .car,
+  .links {
+    position: absolute;
+    pointer-events: none;
+  }
+  .car {
+    top: 13%;
+    height: 87.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    overflow: visible;
+  }
+  .car path {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 1.6;
+  }
+  .car .glass {
+    fill: var(--raised);
+  }
+  .car .detail {
+    fill: none;
+  }
+  .links {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .links path {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .links path.on {
+    stroke: var(--accent);
+    stroke-width: 4;
+  }
+  .part {
+    position: relative;
+    width: calc(100% - 0.8rem);
+    max-width: 11.5rem;
+    min-height: 52px;
+    padding: 0.35rem 0.5rem;
+    background: var(--bg);
+    border: 1px solid var(--muted);
+    border-radius: 3px;
+    font-size: clamp(0.85rem, 0.78rem + 0.3vw, 1rem);
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  .part.wide {
+    max-width: none;
+    width: calc(100% - 0.8rem);
+  }
+  .part.outside {
+    border: 2px dashed var(--muted);
+  }
+  .part.edge {
+    border: 2px solid var(--accent);
+  }
+  .part:hover {
+    background: var(--raised);
+  }
+  .part[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    border-style: solid;
+    color: var(--on-accent);
+  }
+  .panel {
+    grid-area: panel;
+    border-top: 4px double var(--accent);
+    padding-top: 1rem;
+    min-height: 15.5rem;
+  }
+  .panel h2 {
+    font-size: 1.35rem;
+  }
+  .panel p {
+    margin-top: 0.6rem;
+    max-width: 54ch;
+  }
+  .panel a {
+    font-weight: 700;
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+  .key {
+    grid-area: key;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.3rem;
+    font-size: 0.94rem;
+    color: var(--muted);
+  }
+  .k::before {
+    content: '';
+    display: inline-block;
+    width: 1.5rem;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+    border-top: 2px solid var(--muted);
+  }
+  .k.outside::before {
+    border-top-style: dashed;
+  }
+  .k.edge::before {
+    border-top-color: var(--accent);
+  }
+</style>
+
+<script>
+  const eco = document.querySelector('[data-eco]');
+  if (eco) {
+    const buttons = [...eco.querySelectorAll<HTMLButtonElement>('[data-part]')];
+    const select = (id: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.part === id)));
+      eco.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== id));
+      eco
+        .querySelectorAll<SVGPathElement>('[data-ends]')
+        .forEach((l) => l.classList.toggle('on', l.dataset.ends!.split(' ').includes(id)));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.part!)));
+    select('gateway');
+  }
+</script>

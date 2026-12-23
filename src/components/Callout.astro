@@ -1,0 +1,58 @@
+---
+/**
+ * note: extra context. verify: a statement a person should confirm in the official text.
+ * safety: a boundary the reader must respect. example: a fictional scenario.
+ */
+interface Props {
+  type?: 'note' | 'verify' | 'safety' | 'example';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const defaults = {
+  note: 'Note',
+  verify: 'Confirm before relying on this',
+  safety: 'Safety boundary',
+  example: 'Fictional example',
+};
+---
+
+<div class:list={['callout', type]}>
+  <p class="title">{title ?? defaults[type]}</p>
+  <div class="body">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .callout {
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 1rem 1.2rem 1.1rem;
+    margin-top: 1.5rem;
+  }
+  .title {
+    font-weight: 700;
+  }
+  .body {
+    margin-top: 0.3rem;
+  }
+  .body > :global(* + *) {
+    margin-top: 0.7rem;
+  }
+  .body :global(ul),
+  .body :global(ol) {
+    padding-left: 1.3rem;
+  }
+  .verify,
+  .safety {
+    background: var(--threat-bg);
+  }
+  .verify .title,
+  .safety .title {
+    color: var(--threat);
+  }
+  .example {
+    background: none;
+    border: 1px dashed var(--muted);
+  }
+</style>

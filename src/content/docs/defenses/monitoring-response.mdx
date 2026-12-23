@@ -1,0 +1,81 @@
+---
+title: Monitoring and incident response
+nav: Monitoring and response
+summary: Vehicles leave the factory and meet the world. This is how a manufacturer notices trouble, decides what it means and does something about it.
+section: defenses
+order: 7
+level: Intermediate
+terms: [vsoc, idps, cvd, vulnerability, privacy]
+mistakes:
+  - claim: "Collect everything now and decide later what matters."
+    fact: "It costs bandwidth, buries useful signals and raises privacy risk. Start from the threats you want to notice."
+  - claim: "Researchers who report flaws are adversaries."
+    fact: "A clear contact and a fair process turn many potential public surprises into private fixes."
+sources: [sp80061, iso29147, iso30111, cvdguide, cvdauto, autoisac]
+---
+
+## Vehicle and backend monitoring
+
+<Control
+  type="Detective"
+  protects="Attacks and control failures that would otherwise go unseen"
+  limits="Vehicles go offline, and data plans are limited. Events need context to be useful."
+  where="Gateway and connected units, backend, update service, workshop systems"
+>
+
+Vehicles filter events locally and send a small number of meaningful ones. A vehicle security operations center (VSOC) combines them with backend logs and looks for patterns across the fleet that a single vehicle cannot show.
+
+</Control>
+
+## Logging and event handling
+
+<Control
+  type="Detective"
+  protects="Loss of evidence, and disputes about what happened"
+  limits="Storage is small. Logs can contain personal data."
+  where="Every unit that makes a security decision"
+>
+
+Record security decisions, not only failures: rejected messages, access granted, software changed, checks failed. Protect logs from alteration, keep time consistent, and set a retention period that respects privacy law.
+
+</Control>
+
+## Vulnerability disclosure and triage
+
+<Control
+  type="Responsive"
+  protects="Weaknesses becoming public before customers can be protected"
+  limits="Needs people who can answer. An address nobody reads does harm."
+  where="Manufacturer and every supplier with software in a vehicle"
+>
+
+Publish a contact, a scope and a promise not to pursue good-faith researchers. Acknowledge quickly, reproduce the issue, agree a timeline, then publish together. ISO/IEC 29147 covers disclosure and ISO/IEC 30111 covers handling.
+
+</Control>
+
+## Incident response
+
+<Flow
+  caption="Prepare first. The other steps go only as well as the preparation allows."
+  steps={[
+    { label: 'Prepare', note: 'Roles, contacts, tools, rehearsals' },
+    { label: 'Detect and assess', note: 'Is it real, how far does it reach, is anyone at risk?', check: true },
+    { label: 'Contain', note: 'Suspend a service, revoke a key, tighten a filter' },
+    { label: 'Fix and recover', note: 'Update vehicles and restore services' },
+    { label: 'Learn', note: 'Update the TARA, rules and design' },
+  ]}
+/>
+
+Vehicles add two complications. Containment must never create a driving hazard, so a safety engineer belongs in the team. And customers cannot simply reinstall their car, so recovery relies on an update path that still works.
+
+## Forensics and improvement
+
+Decide in advance which data an investigation would need, who may access it and how its integrity is shown. Afterwards hold a review without blame. The useful question is which assumption turned out to be wrong, and where else you made it.
+
+## A practical example
+
+<Callout type="example">
+
+A VSOC sees that 300 vehicles in one city recorded failed key authentications at night. No single car looks alarming. The pattern suggests an attempted theft method that current keys resist. The team warns the model line that uses an older key type, shortens the schedule for its update and shares an anonymised notice through an information sharing group.
+
+</Callout>

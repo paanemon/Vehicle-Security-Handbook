@@ -1,0 +1,64 @@
+---
+title: Cloud, updates and the supply chain
+nav: Cloud, OTA and supply chain
+summary: Much of a vehicle's security depends on systems that never leave the ground. Servers, build pipelines, factories and suppliers all hold a piece of it.
+section: architecture
+order: 6
+level: Intermediate
+terms: [ota, pki, sbom, oem, authorization, vsoc, sums]
+mistakes:
+  - claim: "Cloud security is the IT department's problem, separate from the vehicle."
+    fact: "A backend that can send commands or software to vehicles belongs in the vehicle's risk assessment."
+  - claim: "Once keys are installed at the factory they are safe."
+    fact: "The systems that create, transport and install them need the same care as the keys."
+sources: [r155original, uptane, iso24089, nhtsa]
+---
+
+## Mobile apps and cloud services
+
+**Purpose.** Remote lock, charging control, vehicle status, account management and data analysis.
+
+**Security-relevant properties.** The backend talks to many vehicles, so a flaw there affects a fleet at once. The app runs on a phone the manufacturer does not control.
+
+**Weaknesses, conceptually.** Missing checks that a user owns the vehicle in the request, long-lived tokens, secrets stored in the app, and administrator accounts with broad rights.
+
+**Defensive controls.** Check ownership on every request at the server. Offer a second factor. Keep tokens short-lived. Assume the app can be read by anyone. Limit the number of vehicles one account or operator can affect, and alert on unusual volumes.
+
+## OTA update systems
+
+**Purpose.** Deliver fixes and features without a workshop visit.
+
+**Security-relevant properties.** An update system is designed to replace code on every vehicle. That makes it the most valuable path to protect, and also the best tool for recovery.
+
+**Weaknesses, conceptually.** A single signing key, checks done only by the connected unit and not by the target ECU, no protection against old versions, and no recovery from a failed installation.
+
+**Defensive controls.** Sign with several independent roles, so that one stolen key is not enough. The <Cite id="uptane">Uptane framework</Cite> describes this approach for vehicles. Verify again at the target ECU, keep a recovery image, and roll out in stages. See [secure software updates](/defenses/software-updates/).
+
+## Supply chain and manufacturing
+
+**Purpose.** Dozens of suppliers provide hardware, software and tools. Factories install software, keys and settings at speed.
+
+**Weaknesses, conceptually.** Test functions that remain active, shared keys, unverified software from a sub-supplier, counterfeit parts, and production networks connected to office networks.
+
+**Defensive controls.** Agree responsibilities in writing. Ask for a software bill of materials. Verify software on receipt. Isolate key-provisioning stations. Check that units leave the line in their production configuration, with debug access closed.
+
+## Who holds what
+
+<Flow
+  caption="An update passes through many hands. Each handover needs a check that does not depend on the one before."
+  steps={[
+    { label: 'Supplier', note: 'Delivers signed components and an SBOM' },
+    { label: 'Manufacturer build', note: 'Verifies, integrates and tests', check: true },
+    { label: 'Release approval', note: 'Separate role signs the release', check: true },
+    { label: 'Update server', note: 'Distributes, cannot sign' },
+    { label: 'Vehicle', note: 'Connected unit and target ECU both verify', check: true },
+  ]}
+/>
+
+## A practical example
+
+<Callout type="example">
+
+An update server is compromised over a weekend. It can offer files to vehicles, but it holds no release key, so vehicles reject everything it offers that is not signed. Monitoring shows a rise in rejected packages. The operator takes the server offline, rebuilds it and publishes nothing new until the investigation closes. Customers notice a short delay and nothing else.
+
+</Callout>

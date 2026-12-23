@@ -1,0 +1,100 @@
+---
+title: Secure software development
+nav: Secure development
+summary: Most weaknesses start as ordinary mistakes. These practices find them early, when they cost an afternoon instead of a recall.
+section: defenses
+order: 6
+level: Intermediate
+terms: [sbom, sca, fuzzing, cve, cvss, vulnerability, verification]
+mistakes:
+  - claim: "Following MISRA C makes code secure."
+    fact: "It removes many risky constructs. It does not find missing access checks or design flaws."
+  - claim: "An SBOM is a security control."
+    fact: "It is an inventory. It becomes useful when someone compares it with advisories and acts."
+sources: [sp800218, cyclonedx, spdx, nvd, kev]
+---
+
+## Secure coding
+
+<Control
+  type="Preventive"
+  protects="Memory errors, unsafe input handling and undefined behaviour"
+  limits="Rules cannot judge intent. Exceptions pile up unless each needs a reason."
+  where="All embedded, app and backend code"
+>
+
+Teams agree on a coding standard such as MISRA C or CERT C, treat every external input as untrusted, and use memory-safe languages for new components where the platform allows it.
+
+</Control>
+
+## Code review and static analysis
+
+<Control
+  type="Detective"
+  protects="Defects before they reach a build"
+  limits="Tools produce noise. Reviewers miss what is absent, such as a check nobody wrote."
+  where="Every change. Give security-relevant modules a second reviewer."
+>
+
+Tools scan each change and block new findings above an agreed severity. People review what tools cannot: whether the logic matches the requirement and whether an error path is safe.
+
+</Control>
+
+## Software composition analysis and SBOM
+
+<Control
+  type="Detective"
+  protects="Known vulnerabilities and unsuitable licences in third-party code"
+  limits="Misses copied or renamed code. Many matches are not reachable in the product."
+  where="Every release, including supplier deliveries"
+>
+
+A tool records each component and version and writes a software bill of materials in a format such as CycloneDX or SPDX. The list is matched against vulnerability data throughout the product's life.
+
+</Control>
+
+## Fuzz testing in controlled environments
+
+<Control
+  type="Detective"
+  protects="Crashes and unsafe behaviour from malformed input"
+  limits="Finds failures, not their absence. Needs a way to observe the target."
+  where="Parsers, protocol stacks and diagnostic services, on a bench or in simulation"
+>
+
+Software receives large numbers of unusual inputs while its behaviour is watched. Do this on isolated benches with units set aside for the purpose. Never test on a vehicle in use.
+
+</Control>
+
+## Vulnerability management
+
+<Flow
+  caption="A finding is closed only when the reasoning is recorded, including the decision to do nothing."
+  steps={[
+    { label: 'Receive', note: 'Advisory, test result or external report' },
+    { label: 'Analyse', note: 'Is it present and reachable here?', check: true },
+    { label: 'Rate', note: 'Impact on the vehicle, not only a CVSS score' },
+    { label: 'Treat', note: 'Fix, mitigate or accept' },
+    { label: 'Verify and release', check: true },
+    { label: 'Inform', note: 'Customers, suppliers, authorities where required' },
+  ]}
+/>
+
+A CVSS score describes the weakness in general. A "critical" flaw in unused code may matter less than a "medium" one in the telematics unit. Exploitation in the wild, as listed in CISA's catalogue, is a strong reason to move faster.
+
+## Dependency and supply-chain security
+
+<Control
+  type="Preventive"
+  protects="Malicious or altered components entering a build"
+  limits="Trust in upstream projects never disappears. It can only be managed."
+  where="Build systems and artefact stores"
+>
+
+Pin versions, verify checksums or signatures, build from an internal mirror, limit who can change the pipeline and sign the results.
+
+</Control>
+
+## A practical example
+
+The [SBOM lab](/labs/sbom-review/) gives you a fictional inventory and a set of advisories to match.

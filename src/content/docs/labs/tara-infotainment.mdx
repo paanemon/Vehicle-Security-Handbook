@@ -1,0 +1,68 @@
+---
+title: "Lab: write a TARA for infotainment"
+nav: TARA for infotainment
+summary: Apply the full TARA sequence to a fictional infotainment system and compare your reasoning with ours.
+section: labs
+order: 4
+level: Advanced
+facts:
+  - { label: Objective, value: "Complete a small TARA with justified ratings and treatment decisions." }
+  - { label: Prerequisites, value: "TARA step by step, and the worked example" }
+  - { label: Time, value: "About 90 minutes" }
+  - { label: Safety boundary, value: "Fictional system. Keep attack paths at the level of weaknesses." }
+terms: [tara, ivi, impact, attackfeasibility, risktreatment]
+sources: [iso21434]
+---
+
+## The item
+
+The fictional **Panorama 2** infotainment system:
+
+- plays media from USB and Bluetooth, and runs apps from the maker's store,
+- stores contacts, recent destinations and account tokens,
+- shows the rear-view camera when reverse is selected,
+- sends climate settings to the body domain through the gateway,
+- has a cellular connection shared with the telematics unit.
+
+**Given assumptions:** the gateway forwards only climate messages from Panorama 2. The camera image arrives over a dedicated link. Apps are reviewed before they enter the store.
+
+## Steps
+
+1. Draw the item boundary and list its interfaces.
+2. Choose at least four assets and the property that matters for each.
+3. Write one damage scenario per asset, naming who is harmed.
+4. Write a threat scenario for each.
+5. Rate impact in four categories, then feasibility. Use the [teaching matrix](/risk-assessment/tara-steps/#8-determine-the-risk).
+6. Decide a treatment. Write a goal for each risk you reduce, and a claim for each you retain.
+7. Note which rating you are least sure of, and why.
+
+Copy this empty table to start:
+
+```text
+Asset | Damage scenario | Threat scenario | Impact | Feasibility | Risk | Goal or treatment
+```
+
+## Expected output
+
+A table with at least four rows, a list of goals and claims, and one paragraph on your least certain rating.
+
+<details>
+<summary>Compare with an illustrative solution</summary>
+
+| Asset | Damage scenario | Threat scenario | Impact | Feasibility | Risk | Goal or treatment |
+| --- | --- | --- | --- | --- | --- | --- |
+| Camera image (availability) | Driver reverses without a view and hits someone | An overloaded app delays the camera display | Severe (safety) | Low | 3 | Reduce: the camera view has reserved resources and does not depend on apps |
+| Contacts and destinations (confidentiality) | A later owner or renter reads personal data | Data remains after sale or return | Moderate (privacy) | High | 3 | Reduce: a reset reliably erases personal data |
+| Account token (confidentiality) | A stranger uses paid services or locates the vehicle | A malicious app reads the token | Major (privacy) | Low | 2 | Reduce: tokens are kept in protected storage that apps cannot reach |
+| Climate command (integrity) | Cabin becomes uncomfortable or the windscreen fogs | A compromised system sends false settings | Moderate (safety) | Medium | 2 | Retain, with the claim that manual climate controls always override |
+
+</details>
+
+<details>
+<summary>Points worth arguing about</summary>
+
+- Is the camera a safety asset? Mirrors exist, but drivers come to rely on the picture.
+- "Apps are reviewed" is an assumption about an organisation. How would you notice that it had stopped being true?
+- The fogging case shows why a comfort function can still have a safety rating.
+
+</details>

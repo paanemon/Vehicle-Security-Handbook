@@ -1,0 +1,79 @@
+---
+title: "UN R156: software updates and the SUMS"
+nav: UN R156
+summary: UN Regulation No. 156 requires manufacturers to control software updates so that a vehicle stays safe, secure and compliant after it changes.
+section: regulations
+order: 3
+level: Intermediate
+reviewed: 2026-12-23
+facts:
+  - { label: Type, value: "Regulation. Mandatory in countries that apply it." }
+  - { label: Applies to, value: "Manufacturers of vehicle types that permit software updates, by cable or over the air." }
+  - { label: In force since, value: "22 January 2021. The 01 series of amendments entered into force on 4 June 2026." }
+  - { label: Access, value: "Free to read" }
+terms: [sums, rxswin, ota, typeapproval, integrity]
+mistakes:
+  - claim: "R156 is only about over-the-air updates."
+    fact: "It covers updates delivered in a workshop too. Over-the-air delivery brings extra requirements."
+  - claim: "A security patch can skip the process because it is urgent."
+    fact: "Urgency can shorten steps you planned for in advance. The effect on approvals and safety still has to be assessed and recorded."
+sources: [r156, r156series01, r156interp, r156history, iso24089]
+---
+
+## Objective and scope
+
+A vehicle is approved in a known state. Software updates change that state. UN R156 asks the manufacturer to run a **software update management system (SUMS)** and to show that each vehicle type can be updated safely.
+
+## What the manufacturer must show
+
+For the **management system**, at a high level:
+
+- Every relevant software version can be identified, along with the vehicles that carry it.
+- Dependencies between updated and unchanged systems are assessed.
+- The effect of an update on type approval, safety and other functions is checked before release.
+- Updates are protected so that only authentic, intact software is delivered.
+- Records are kept that let an authority reconstruct what was done.
+
+For the **vehicle type**:
+
+- The authenticity and integrity of updates are protected.
+- Software identification can be read from the vehicle in a standard way.
+- For over-the-air updates, the vehicle handles failure safely, has enough power to finish, and informs the user.
+
+## RXSWIN and the 01 series
+
+An **RXSWIN** identifies the software relevant to approval under a particular UN Regulation. "R" and "X" stand for the regulation number. An inspector can compare the number in the vehicle with the one in the approval.
+
+Under the 01 series, a registered vehicle approved to that series may not be updated <Cite id="r156series01">unless an RXSWIN has been assigned</Cite> for each approval assessed in the update process. From 1 September 2030, countries applying the regulation no longer have to accept approvals issued to the original version.
+
+## An update, end to end
+
+<Flow
+  caption="A simplified campaign. Highlighted steps can stop the release."
+  steps={[
+    { label: 'Identify targets', note: 'Which vehicles and versions?' },
+    { label: 'Assess impact', note: 'Approval, safety, security, compatibility', check: true },
+    { label: 'Test and sign' },
+    { label: 'Inform the user' },
+    { label: 'Verify and install', note: 'The vehicle checks before it runs anything', check: true },
+    { label: 'Record the result' },
+  ]}
+/>
+
+## Where it touches engineering work
+
+UN R156 works beside UN R155. A cybersecurity incident often ends in an update, so incident response depends on a SUMS that can move quickly. The TARA should treat the update path as an asset, because it can change every other control in the vehicle.
+
+## A practical example
+
+<Callout type="example">
+
+A fix for a parking assistance unit also changes a shared library used by the lighting controller. The impact check catches this because the team records dependencies. Lighting falls under a different UN Regulation, so its RXSWIN is reviewed as well. The release moves by two weeks, and the records explain why.
+
+</Callout>
+
+<Callout type="verify">
+
+This summary was not compared with the full consolidated 01 series text. A supplement to it was also proposed in 2026. Read the current version on the UNECE site before relying on a detail.
+
+</Callout>

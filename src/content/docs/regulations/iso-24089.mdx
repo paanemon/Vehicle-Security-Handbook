@@ -1,0 +1,58 @@
+---
+title: "ISO 24089: software update engineering"
+nav: ISO 24089
+summary: A standard for planning, building and running software updates for road vehicles, at both company and project level.
+section: regulations
+order: 4
+level: Intermediate
+reviewed: 2026-12-23
+facts:
+  - { label: Type, value: "Standard. Voluntary unless a contract requires it." }
+  - { label: Applies to, value: "Organisations that engineer or deliver updates: manufacturers, suppliers and their partners. It covers vehicles, ECUs and infrastructure." }
+  - { label: Current edition, value: "First edition, February 2023, with Amendment 1 from July 2024." }
+  - { label: Access, value: "Paid document. This page is a summary in original wording and does not replace it." }
+terms: [ota, sums, ecu, verification]
+mistakes:
+  - claim: "ISO 24089 tells you how to write vehicle software."
+    fact: "Developing the functions themselves is outside its scope. It covers updating them."
+  - claim: "Following ISO 24089 satisfies UN R156 automatically."
+    fact: "It supports many of the same goals. The regulation also asks for approval steps and identifiers that a standard cannot grant."
+sources: [iso24089, iso24089amd, r156interp, r156]
+---
+
+## Objective and scope
+
+The standard sets requirements and recommendations for update engineering, <Cite id="iso24089">at organisation and project level</Cite>. It covers the vehicle, the infrastructure that serves the update, and the package itself. It does not pick technologies.
+
+## Main ideas
+
+- **Organisation level:** governance, continuous improvement, and the ability to run updates for as long as vehicles are supported.
+- **Project level:** a plan for each project, with roles and dependencies.
+- **Infrastructure and vehicle capability:** both sides must be able to exchange information about versions, conditions and results.
+- **Update package:** contents and targets are defined, verified and approved for release.
+- **Campaign:** the package goes to the right vehicles, results are watched, and problems lead to a pause or a recovery.
+
+## Relationship to UN R156
+
+| Topic | UN R156 | ISO 24089 |
+| --- | --- | --- |
+| Nature | Law, checked by an authority | Voluntary engineering standard |
+| Focus | Approval, identification, records, safe execution | How to plan, build and run updates |
+| Identifiers | Defines RXSWIN | Uses configuration information more broadly |
+| Outcome | Certificate and type approval | Work products and evidence |
+
+UNECE experts have worked on <Cite id="r156interp">interpretation guidance</Cite> that maps requirements between the two.
+
+## Where it touches engineering work
+
+- Cybersecurity risks in the update path come from the TARA done under ISO/SAE 21434.
+- Safety conditions for installation, such as the vehicle being parked, come from ISO 26262 work.
+- Campaign results feed back into monitoring and [incident response](/defenses/monitoring-response/).
+
+## A practical example
+
+<Callout type="example">
+
+A campaign goes first to a small group of company vehicles, then to 1% of customers. A dashboard shows that one hardware variant is failing at the restart step. The campaign pauses for that variant only, and affected vehicles return to their previous version by themselves. The staged rollout and the recovery path were both decided in the campaign plan, before the package existed.
+
+</Callout>

@@ -1,0 +1,180 @@
+---
+import { site, sections, extraPages } from '../site.config';
+import { url } from '../lib/url';
+import SiteNav from './SiteNav.astro';
+const path = Astro.url.pathname;
+const links = [...sections.map((s) => ({ path: `/${s.id}/`, nav: s.nav })), extraPages[0]!];
+---
+
+<header class="band-dark">
+  <a class="brand" href={url('/')}>
+    {site.name}
+  </a>
+  <nav class="main" aria-label="Main">
+    {links.map((l) => (
+      <a href={url(l.path)} aria-current={path.startsWith(url(l.path)) ? 'page' : undefined}>
+        {l.nav}
+      </a>
+    ))}
+  </nav>
+  <div class="tools">
+    <button type="button" class="search" data-open-search aria-haspopup="dialog">
+      Search
+    </button>
+    <button type="button" data-theme-toggle>
+      Theme
+    </button>
+    <button type="button" class="menu" data-open-menu aria-haspopup="dialog">
+      Menu
+    </button>
+  </div>
+</header>
+
+<dialog data-menu aria-label="Site menu">
+  <div class="menu-top">
+    <strong>Menu</strong>
+    <button type="button" class="button" data-close>
+      Close
+    </button>
+  </div>
+  <SiteNav label="All pages" />
+</dialog>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 1rem 1.2rem;
+    min-height: var(--header);
+    padding-inline: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
+    border-bottom: 4px double var(--accent);
+  }
+  .brand {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 800;
+    line-height: 1.12;
+    max-width: 11.5rem;
+    padding-block: 0.4rem;
+  }
+  .main {
+    display: none;
+    flex: 1;
+  }
+  .main a {
+    color: var(--ink);
+    text-decoration: none;
+    padding: 0.7rem 0.65rem;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .main a:hover {
+    text-decoration: underline;
+  }
+  .main a[aria-current] {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .tools {
+    display: flex;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+  .tools button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.7rem;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .tools button:hover {
+    background: var(--raised);
+  }
+  .tools button:active {
+    border-color: var(--accent);
+  }
+  .tools .search {
+    border-color: var(--line);
+  }
+  @media (min-width: 1140px) {
+    .main {
+      display: flex;
+    }
+    .menu {
+      display: none;
+    }
+  }
+  @media (max-width: 430px) {
+    header {
+      gap: 0.4rem;
+    }
+    .brand {
+      font-size: 0.95rem;
+      max-width: 8.2rem;
+    }
+    .tools {
+      gap: 0.1rem;
+    }
+    .tools button {
+      padding: 0 0.5rem;
+      font-size: 0.97rem;
+    }
+  }
+  dialog {
+    border: 0;
+    padding: 0 var(--gutter) 2rem;
+    margin: 0 0 0 auto;
+    width: min(26rem, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  dialog::backdrop {
+    background: rgb(4 12 22 / 0.6);
+  }
+  .menu-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.6rem;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
+  const label = () => {
+    toggle.textContent = isDark() ? 'Light' : 'Dark';
+    toggle.setAttribute('aria-label', isDark() ? 'Light theme' : 'Dark theme');
+  };
+  toggle.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', root.dataset.theme);
+    } catch {
+      // Storage can be blocked. The choice then lasts for this page only.
+    }
+    label();
+  });
+  system.addEventListener('change', label);
+  label();
+
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  document.querySelector('[data-open-menu]')!.addEventListener('click', () => menu.showModal());
+  menu.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t === menu || t.closest('[data-close], a')) menu.close();
+  });
+</script>

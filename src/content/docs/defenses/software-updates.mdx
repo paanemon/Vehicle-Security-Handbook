@@ -1,0 +1,93 @@
+---
+title: Secure software updates
+nav: Software updates
+summary: The update path can replace any software in the fleet. Design it so that no single stolen key, failed server or lost connection becomes a disaster.
+section: defenses
+order: 4
+level: Advanced
+terms: [ota, antirollback, sums, rxswin, integrity, rot]
+mistakes:
+  - claim: "The connection is encrypted, so the package is safe."
+    fact: "TLS protects the journey. The package needs its own signature, which the target ECU can check wherever the file came from."
+  - claim: "Anti-rollback means a vehicle can never go back."
+    fact: "It blocks versions known to be vulnerable. A controlled return to a safe earlier version can still be allowed."
+sources: [uptane, r156, iso24089, sp800193]
+---
+
+## A secure update architecture
+
+<Flow
+  caption="Build, approval and delivery are separate roles. The target ECU makes the final decision."
+  steps={[
+    { label: 'Build', note: 'Reproducible, from reviewed source' },
+    { label: 'Approve and sign', note: 'Two people, key in an HSM', check: true },
+    { label: 'Target', note: 'A second role decides which vehicle gets what' },
+    { label: 'Deliver', note: 'Over an authenticated link' },
+    { label: 'Verify at the ECU', note: 'Signature, target, version', check: true },
+    { label: 'Install and confirm', note: 'Return to the old image if it fails' },
+  ]}
+/>
+
+## Signed updates, authenticity and integrity
+
+<Control
+  type="Preventive"
+  protects="Installation of altered or unofficial software"
+  limits="Only as strong as the protection of the signing keys"
+  where="The connected unit and, independently, each target ECU"
+>
+
+The package carries a signature over its contents and metadata: what it is, which hardware it fits and which versions it needs. Splitting signing across independent roles means one stolen key cannot release software.
+
+</Control>
+
+## Anti-rollback
+
+<Control
+  type="Preventive"
+  protects="Reinstallation of an old version with a known weakness"
+  limits="Needs protected storage for the counter, and care, because a wrong increase cannot be undone"
+  where="Boot stages and all updateable ECUs"
+>
+
+A counter in protected memory records the lowest acceptable security version. Software below it is refused, even with a valid signature. The number rises only when a release closes a serious weakness.
+
+</Control>
+
+## Recovery and fail-safe design
+
+<Control
+  type="Responsive"
+  protects="Vehicles left unusable after power loss, interruption or a faulty release"
+  limits="Two images need more memory. Small ECUs may need another unit to restore them."
+  where="Any ECU updated outside a workshop"
+>
+
+The new image is written beside the old one. The unit switches only after verification and confirms success after a healthy start. Otherwise it returns to the previous image. Installation starts only under safe conditions: parked, sufficient energy and user consent where required.
+
+</Control>
+
+## Authorisation and audit trail
+
+<Control
+  type="Detective"
+  protects="Unapproved releases, and disputes about what was installed"
+  limits="Records only help if someone reviews them"
+  where="Build system, release process, update server and vehicle"
+>
+
+Every step leaves a record: who approved, what was signed, which vehicle received it and with what result. The same records support UN R156 evidence.
+
+</Control>
+
+## Staged rollout
+
+Send a release to test vehicles, then to a small share of customers, then to everyone. Define in advance which numbers pause the campaign, such as failed installations or new fault codes. A pause that needs a meeting comes too late.
+
+## A practical example
+
+<Callout type="example">
+
+A release passes all tests but fails on cars with a rarely ordered trailer coupling. At the 1% stage, 11 of 12 failures share that option. The campaign pauses automatically. Affected cars are already back on their previous version. The [OTA lab](/labs/ota-checklist/) lets you review a similar workflow.
+
+</Callout>

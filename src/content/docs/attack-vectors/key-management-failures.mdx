@@ -1,0 +1,52 @@
+---
+title: Credential and key-management failures
+nav: Key management failures
+summary: "Cryptography moves the problem from protecting data to protecting keys. When keys are shared, exposed or impossible to replace, strong algorithms do not help."
+section: attack-vectors
+order: 9
+level: Intermediate
+layers: [Factory and suppliers, Cloud and apps, ECUs]
+terms: [hsm, pki, ca, rot]
+sources: [sp80057, iso21434, nhtsa]
+---
+
+## In plain language
+
+Typical failures are ordinary: a key copied into source code, one key for all vehicles, a certificate that expires unnoticed, or a signing key on a laptop. Vehicles make this harder because keys must last, or be replaced, for many years.
+
+**Affected layers:** Factory and suppliers, cloud and apps, ECUs.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | One exposed key undermines many vehicles |
+| Safety | Protected messages can no longer be trusted |
+| Privacy | Encrypted data becomes readable |
+| Operational | Expired certificates stop services across the fleet |
+
+## How to prevent it
+
+- Use different keys for each device and each purpose.
+- Generate and use keys inside protected hardware.
+- Require two people to use release keys.
+- Plan rotation and revocation before launch, then rehearse them.
+- Scan code and images for secrets before every release.
+
+## How to notice it
+
+- Signing requests outside the release calendar.
+- Certificates close to expiry.
+- The same identity appearing on two devices.
+
+## Standards and practice
+
+NIST SP 800-57 covers key lifetimes. The [key management page](/defenses/key-management/) applies this to vehicles.
+
+## Scenario
+
+<Callout type="example">
+
+On a Monday morning, remote services stop for 40,000 fictional cars. A certificate expired at midnight. Nobody was attacked, but the effect was the same. The team adds an inventory with owners and alerts at 90, 30 and 7 days, and rehearses renewal twice a year.
+
+</Callout>

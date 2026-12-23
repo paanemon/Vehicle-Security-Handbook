@@ -1,0 +1,52 @@
+---
+title: Vulnerable third-party and open-source software
+nav: Third-party software
+summary: "Most vehicle software was written by someone else. That is normal and often wise, provided you know what you have and can update it."
+section: attack-vectors
+order: 13
+level: Intermediate
+layers: [Connected units, ECUs, Cloud and apps]
+terms: [sbom, sca, cve, cvss]
+sources: [cyclonedx, nvd, sp800218, kev]
+---
+
+## In plain language
+
+Operating systems, protocol stacks, media libraries and compilers come from vendors and open-source projects. When a weakness is published, everyone learns of it at once. The risk grows with each week the vehicle keeps the old version.
+
+**Affected layers:** Connected units, ECUs, cloud and apps.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Known weaknesses available to anyone who reads advisories |
+| Safety | A crash in a shared component stops an important function |
+| Privacy | Data handled by outdated code |
+| Operational | Urgent updates, end-of-support surprises |
+
+## How to prevent it
+
+- Keep a software bill of materials for every release.
+- Match it against advisories automatically, every day.
+- Judge whether the vulnerable part is present and reachable, and record why.
+- Remove components and features that are not used.
+- Agree support periods with suppliers that match the vehicle's life.
+
+## How to notice it
+
+- New advisories that match the inventory.
+- Components with no recent maintenance.
+- Vehicles that have missed several updates.
+
+## Standards and practice
+
+Vulnerability analysis is a continual activity in ISO/SAE 21434. Try it in the [SBOM lab](/labs/sbom-review/).
+
+## Scenario
+
+<Callout type="example">
+
+An advisory appears for a media library. The team searches its inventories and finds the library in two products within an hour. In one, the affected feature was removed at build time, so they document that and close the case. The other needs an update, which goes out in three weeks.
+
+</Callout>

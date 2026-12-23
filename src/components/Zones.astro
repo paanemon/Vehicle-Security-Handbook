@@ -1,0 +1,88 @@
+---
+/** Stacked trust zones with the check that applies where data crosses between them. */
+interface Zone {
+  name: string;
+  kind: 'outside' | 'edge' | 'inside';
+  items: string[];
+  /** What is checked when data moves from this zone to the next. */
+  crossing?: string;
+}
+interface Props {
+  zones: Zone[];
+  caption: string;
+}
+const { zones, caption } = Astro.props;
+---
+
+<figure class="zones">
+  {zones.map((z) => (
+    <>
+      <div class:list={['zone', z.kind]}>
+        <p class="name">{z.name}</p>
+        <ul class="items">
+          {z.items.map((i) => (
+            <li>{i}</li>
+          ))}
+        </ul>
+      </div>
+      {z.crossing && (
+        <p class="crossing">
+          <span class="visually-hidden">Trust boundary: </span>
+          {z.crossing}
+        </p>
+      )}
+    </>
+  ))}
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .zones {
+    margin: 1.8rem 0 0;
+  }
+  .zone {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 0.8rem 1rem 1rem;
+  }
+  .zone.outside {
+    border: 2px dashed var(--muted);
+    background: none;
+  }
+  .zone.edge {
+    border: 2px solid var(--accent);
+  }
+  .name {
+    font-weight: 700;
+  }
+  .items {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.5rem;
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .items li {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.96rem;
+  }
+  .crossing {
+    margin: 0 0 0 1.6rem;
+    padding: 0.65rem 0 0.65rem 1rem;
+    border-left: 4px double var(--accent);
+    font-size: 0.96rem;
+    line-height: 1.45;
+  }
+  figcaption {
+    margin-top: 0.9rem;
+    font-size: 0.94rem;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+</style>

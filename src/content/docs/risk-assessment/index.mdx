@@ -1,0 +1,66 @@
+---
+title: Risk assessment and TARA
+nav: Overview
+summary: A threat analysis and risk assessment (TARA) finds what could go wrong, how badly, and how easily, so that effort goes where it matters.
+section: risk-assessment
+order: 0
+level: Beginner
+terms: [tara, item, asset, damagescenario, threatscenario, impact, attackfeasibility, risktreatment]
+mistakes:
+  - claim: "A TARA is a document you write for the audit."
+    fact: "It is a decision tool. If no design decision ever changed because of it, something went wrong."
+  - claim: "There is one official scoring scheme."
+    fact: "ISO/SAE 21434 describes several approaches and lets organisations define their own, as long as the method is documented and used consistently."
+sources: [iso21434, r155, sp80030, nhtsa]
+---
+
+## What a TARA is for
+
+No vehicle can be protected against everything. A TARA gives a team a shared, repeatable way to answer four questions:
+
+1. What do we need to protect?
+2. What harm could follow if that protection fails?
+3. How could someone cause it, and how hard would that be?
+4. What will we do about it?
+
+The answers become cybersecurity goals, and the goals become requirements that engineers build and test.
+
+## Where it fits in the lifecycle
+
+<Flow
+  caption="The main TARA happens in the concept phase. Later phases reuse and refine it."
+  steps={[
+    { label: 'Concept', note: 'Full TARA on the item' },
+    { label: 'Development', note: 'Refine attack paths as the design becomes concrete' },
+    { label: 'Validation', note: 'Check that goals are adequate', check: true },
+    { label: 'Operation', note: 'Reassess when field data or a new vulnerability arrives' },
+  ]}
+/>
+
+ISO/SAE 21434 treats its TARA methods as modules. A team can run the whole sequence in the concept phase and later repeat only the step that changed.
+
+## Qualitative and quantitative approaches
+
+| Aspect | Qualitative | Quantitative |
+| --- | --- | --- |
+| Expresses risk as | Levels, such as low to very high | Numbers, such as expected loss or probability |
+| Strength | Fast, works with little data, easy to discuss | Supports cost comparisons and trends |
+| Weakness | Levels can hide disagreement about their meaning | Needs data that rarely exists for a new product |
+| Good fit | Concept-phase TARA | Fleet-level decisions with incident history |
+
+Most automotive TARAs are qualitative with defined criteria for each level. Numbers in such a method are labels for ordering. A risk of 4 is not twice a risk of 2.
+
+## Why IT methods need adapting
+
+General threat-modelling methods were built for servers and offices. Vehicles differ in ways that change the result:
+
+- **Physical harm is possible.** Data loss is not the worst case.
+- **You cannot always switch it off.** Shutting down a compromised server is reasonable. Shutting down steering at speed is not.
+- **Attackers can own the target.** Someone can buy a unit and study it for months.
+- **Lifetimes are long.** A design may be on the road for 15 years or more, longer than many algorithms and suppliers stay unchanged.
+- **Scale cuts both ways.** One weakness can affect every vehicle of a type.
+- **Resources are tight.** Small processors, slow networks and fixed timing limit which controls fit.
+
+## Pages in this section
+
+<SectionPages section="risk-assessment" />

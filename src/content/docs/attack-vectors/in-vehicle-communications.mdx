@@ -1,0 +1,52 @@
+---
+title: Unprotected in-vehicle communications
+nav: In-vehicle communications
+summary: "Classic vehicle networks trust every device connected to them. One compromised or added device can speak with the voice of any other."
+section: attack-vectors
+order: 5
+level: Intermediate
+layers: [In-vehicle network, ECUs]
+terms: [can, secoc, freshness, gateway, replay]
+sources: [koscher, autosarSecoc, r155original]
+---
+
+## In plain language
+
+On a shared bus, a message is accepted because its identifier looks right. Nothing shows who sent it or when it was created. This was a reasonable design when the network was sealed inside the vehicle.
+
+**Affected layers:** In-vehicle network, ECUs.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | False messages accepted as real |
+| Safety | A function reacts to a condition that does not exist |
+| Privacy | Limited, though some buses carry identifiers or location |
+| Operational | Faults that are hard to diagnose, theft |
+
+## How to prevent it
+
+- Separate critical networks from exposed ones.
+- Authenticate selected messages and include a freshness value.
+- Check plausibility against other signals before acting.
+- Design functions to fail safely when a message is rejected.
+
+## How to notice it
+
+- Messages more frequent than their schedule.
+- Counters that repeat or jump.
+- Identifiers that do not exist in the design.
+- Two sources for one message.
+
+## Standards and practice
+
+Practise detection with synthetic data in the [anomaly lab](/labs/find-anomalies/). ISO/SAE 21434 calls for the choice of protected messages to follow from risk.
+
+## Scenario
+
+<Callout type="example">
+
+A theft trend affects a fictional van model. Investigators find that the wiring behind a headlamp shares a network with the door controller. The next design gives exterior lighting its own segment and requires authenticated unlock messages. Existing vans receive a gateway update that blocks unlock messages from the lighting side.
+
+</Callout>

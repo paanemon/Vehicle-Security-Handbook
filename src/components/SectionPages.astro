@@ -1,0 +1,49 @@
+---
+/** Lists the other pages of a section with their summaries and levels. */
+import { getSection, docPath } from '../lib/docs';
+import type { SectionId } from '../site.config';
+import { url } from '../lib/url';
+interface Props {
+  section: SectionId;
+}
+const { section } = Astro.props;
+const pages = (await getSection(section)).filter((d) => d.id !== section);
+---
+
+<ul class="pages">
+  {pages.map((d) => (
+    <li>
+      <a href={url(docPath(d))}>{d.data.title}</a>
+      <span>{d.data.level}</span>
+      <p>{d.data.summary}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .pages {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+    border-top: 1px solid var(--line);
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  a {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  span {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  p {
+    grid-column: 1 / -1;
+    line-height: 1.5;
+  }
+</style>

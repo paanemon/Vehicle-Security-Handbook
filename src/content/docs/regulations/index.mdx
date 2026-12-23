@@ -1,0 +1,65 @@
+---
+title: Regulations and standards
+nav: Overview
+summary: A regulation tells a manufacturer what it must show an authority. A standard describes a recognised way to do the engineering. You need both, and they are easy to confuse.
+section: regulations
+order: 0
+level: Beginner
+reviewed: 2026-12-23
+terms: [typeapproval, csms, sums, tara, oem]
+mistakes:
+  - claim: "An ISO/SAE 21434 certificate means a vehicle complies with UN R155."
+    fact: "The standard helps produce the evidence, but only an approval authority can grant approval under the regulation."
+  - claim: "Suppliers can ignore UN R155 because it addresses manufacturers."
+    fact: "Manufacturers have to manage risks in their supply chain, so the demands arrive in supplier contracts."
+sources: [r155, r156, gsr, iso21434ed2, iso21434, iso24089, iso26262, nhtsa, bis, autoisac]
+---
+
+## Three kinds of document
+
+| Kind | Force | Examples | What happens if you ignore it |
+| --- | --- | --- | --- |
+| Regulation | Mandatory where adopted | UN R155, UN R156, GB 44495-2024 | The vehicle type cannot be approved or sold in that market |
+| Standard | Voluntary, unless a contract or rule calls for it | ISO/SAE 21434, ISO 24089, ISO 26262 | You must show some other way that the work was done well |
+| Guidance | Voluntary | NHTSA best practices, Auto-ISAC guides | No direct legal effect, though it shapes what counts as good practice |
+
+## How they fit together
+
+<Zones
+  caption="Obligations flow down from law to engineering. Evidence flows back up."
+  zones={[
+    { name: 'Law', kind: 'edge', items: ['UN R155: cybersecurity', 'UN R156: software updates', 'Regional rules'], crossing: 'The law sets the outcome. Standards give a recognised method for reaching it.' },
+    { name: 'Engineering standards', kind: 'inside', items: ['ISO/SAE 21434', 'ISO 24089', 'ISO 26262'], crossing: 'Processes become concrete designs, using shared technical specifications.' },
+    { name: 'Technical specifications', kind: 'inside', items: ['AUTOSAR SecOC', 'ISO 14229 (UDS)', 'ISO 13400 (DoIP)', 'TLS'] },
+  ]}
+/>
+
+UN R155 and ISO/SAE 21434 both rest on risk assessment. UN R156 and ISO 24089 do the same job for software updates. ISO 26262 covers harm from malfunctions, which security has to respect but does not replace.
+
+## Compare them side by side
+
+| Document | Main question | Applies to | Role of TARA | Current state |
+| --- | --- | --- | --- | --- |
+| [UN R155](/regulations/un-r155/) | Can the manufacturer manage cyber risk, and is this vehicle type protected? | Manufacturers seeking type approval | Risk assessment is required. The method is open. | In force, amended by supplements |
+| [ISO/SAE 21434](/regulations/iso-sae-21434/) | How should cybersecurity engineering be done? | Manufacturers and suppliers | Defines the method in detail | 2021 edition, second edition started |
+| [UN R156](/regulations/un-r156/) | Are software updates controlled, safe and traceable? | Manufacturers whose vehicles take updates | Update risks are assessed | 01 series in force since June 2026 |
+| [ISO 24089](/regulations/iso-24089/) | How should update engineering be done? | Manufacturers, suppliers, update operators | Uses results from ISO/SAE 21434 work | 2023 edition, amended 2024 |
+| [ISO 26262](/regulations/iso-26262/) | Could a malfunction cause injury? | Manufacturers and suppliers | Uses HARA instead | 2018 edition, third edition in draft |
+
+## What changed recently
+
+- **June 2026:** The 01 series of amendments to UN R156 <Cite id="r156history">entered into force</Cite>. It tightens the use of software identification numbers.
+- **October 2026:** ISO <Cite id="iso21434ed2">registered a project</Cite> for a second edition of ISO/SAE 21434. The 2021 edition stays current until it is published.
+- **January 2026:** China's mandatory standard <Cite id="gb44495">GB 44495-2024 took effect</Cite>.
+
+## A practical example
+
+<Callout type="example" title="Fictional example: a supplier's first question">
+
+A supplier is asked to deliver a door control unit "compliant with R155". The regulation approves vehicle types, so the unit cannot comply by itself. The supplier asks the manufacturer for three things instead: the cybersecurity goals that affect the unit, the evidence expected at delivery, and who handles vulnerabilities after launch. Those answers go into a cybersecurity interface agreement, which is an ISO/SAE 21434 idea.
+
+</Callout>
+
+## Pages in this section
+
+<SectionPages section="regulations" />

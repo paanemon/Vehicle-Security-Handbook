@@ -1,0 +1,19 @@
+---
+/** Replaces <table> in MDX. A small script labels cells so rows stack on phones. */
+---
+
+<div class="table" data-table>
+  <table>
+    <slot />
+  </table>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-table]')) {
+    const heads = [...box.querySelectorAll('thead th')].map((h) => h.textContent ?? '');
+    for (const row of box.querySelectorAll<HTMLTableRowElement>('tbody tr')) {
+      [...row.cells].forEach((cell, i) => (cell.dataset.label = heads[i] ?? ''));
+    }
+    box.classList.add('stack');
+  }
+</script>

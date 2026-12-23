@@ -1,0 +1,42 @@
+---
+import { sources } from '../data/sources';
+interface Props {
+  ids: string[];
+}
+const list = Astro.props.ids.map((id) => sources[id]!);
+---
+
+<ul class="sources">
+  {list.map((s) => (
+    <li>
+      <a href={s.url}>{s.title}</a>
+      <span class="meta">
+        {[s.kind, s.publisher, s.published, s.paywalled && 'paid document'].filter(Boolean).join(', ')}
+      </span>
+      {s.note && <span class="meta">{s.note}</span>}
+      {!s.checked && <span class="flag">Not looked up in the last review. Confirm it before citing.</span>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .sources {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+  li {
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.45;
+  }
+  .meta,
+  .flag {
+    display: block;
+    font-size: 0.94rem;
+    color: var(--muted);
+  }
+  .flag {
+    color: var(--threat);
+  }
+</style>

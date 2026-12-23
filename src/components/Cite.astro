@@ -1,0 +1,14 @@
+---
+/** Inline reference to an entry in src/data/sources.ts: <Cite id="r155">UN R155</Cite> */
+import { sources } from '../data/sources';
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const source = sources[id];
+if (!source) throw new Error(`Unknown source id in <Cite>: ${id}`);
+---
+
+<a href={source.url} title={`${source.title} (${source.publisher})`}>
+  <slot>{source.title}</slot>
+</a>

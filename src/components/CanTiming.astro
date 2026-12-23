@@ -1,0 +1,149 @@
+---
+/** Timing strips for a synthetic CAN log: one row per identifier, one tick per frame. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+interface Props {
+  file: string;
+  answers?: { id: string; from: number; to: number; text: string }[];
+}
+const { file, answers = [] } = Astro.props;
+const rows = readFileSync(join(process.cwd(), 'public/labs', file), 'utf8')
+  .trim()
+  .split('\n')
+  .slice(1);
+const byId = new Map<string, number[]>();
+for (const row of rows) {
+  const [t, id] = row.split(',') as [string, string];
+  byId.set(id, [...(byId.get(id) ?? []), Number(t)]);
+}
+const strips = [...byId].sort(([a], [b]) => a.localeCompare(b));
+const seconds = 10;
+---
+
+<figure class="timing" data-timing>
+  {strips.map(([id, times]) => (
+    <div class="strip">
+      <span class="id">
+        0x{id}
+        <small>{times.length} frames</small>
+      </span>
+      <div class="track">
+        {answers
+          .filter((a) => a.id === id)
+          .map((a) => (
+            <i
+              class="mark"
+              hidden
+              style={`left:${(a.from / seconds) * 100}%;width:${((a.to - a.from) / seconds) * 100}%`}
+            />
+          ))}
+        <svg
+          viewBox="0 0 1000 20"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`Frames with identifier ${id} over ten seconds`}
+        >
+          <path d={times.map((t) => `M${((t / seconds) * 1000).toFixed(1)} 0V20`).join('')} />
+        </svg>
+      </div>
+    </div>
+  ))}
+  <div class="axis" aria-hidden="true">
+    <span>0 s</span>
+    <span>5 s</span>
+    <span>10 s</span>
+  </div>
+  {answers.length > 0 && (
+    <>
+      <button type="button" class="button" data-reveal aria-expanded="false">
+        Show the unusual parts
+      </button>
+      <ul class="answers" hidden>
+        {answers.map((a) => (
+          <li>
+            <strong>0x{a.id}</strong>: {a.text}
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  <figcaption>Each tick is one frame. Data is synthetic, from the file {file}.</figcaption>
+</figure>
+
+<style>
+  .timing {
+    margin: 1.8rem 0 0;
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: 6.2rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+    padding-block: 0.35rem;
+  }
+  .id {
+    font-family: var(--mono);
+    line-height: 1.2;
+  }
+  small {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .track {
+    position: relative;
+    background: var(--surface);
+    height: 2.4rem;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  path {
+    stroke: var(--accent);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    fill: none;
+  }
+  .mark {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    border: 2px solid var(--threat);
+    background: var(--threat-bg);
+  }
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    margin-left: 7rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .button {
+    margin-top: 1rem;
+  }
+  .answers {
+    margin-top: 1rem;
+    padding-left: 1.3rem;
+  }
+  figcaption {
+    margin-top: 0.9rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  for (const fig of document.querySelectorAll('[data-timing]')) {
+    const button = fig.querySelector<HTMLButtonElement>('[data-reveal]');
+    button?.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Hide the unusual parts' : 'Show the unusual parts';
+      fig.querySelectorAll<HTMLElement>('.mark, .answers').forEach((el) => (el.hidden = !open));
+    });
+  }
+</script>

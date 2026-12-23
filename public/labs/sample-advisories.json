@@ -1,0 +1,39 @@
+{
+  "note": "Fictional advisories for training. They do not describe real software.",
+  "checked": "2026-02-01",
+  "latest": {
+    "exampletls": "3.0.4",
+    "mediaparse": "1.6.2",
+    "bluelink-stack": "5.0.3",
+    "tinyjson": "1.2.0",
+    "mapview": "7.1.2",
+    "oldzip": "1.1.0",
+    "updater-core": "3.3.0"
+  },
+  "advisories": [
+    {
+      "id": "EX-2026-001",
+      "component": "mediaparse",
+      "affected": "< 1.5.0",
+      "fixed": "1.5.0",
+      "severity": "High",
+      "summary": "Crafted media file causes memory corruption."
+    },
+    {
+      "id": "EX-2026-002",
+      "component": "exampletls",
+      "affected": "< 2.8.0",
+      "fixed": "2.8.0",
+      "severity": "High",
+      "summary": "Certificate name check can be skipped."
+    },
+    {
+      "id": "EX-2026-003",
+      "component": "oldzip",
+      "affected": "<= 1.1.0",
+      "fixed": null,
+      "severity": "Medium",
+      "summary": "Archive with many entries exhausts memory. Project is no longer maintained."
+    }
+  ]
+}

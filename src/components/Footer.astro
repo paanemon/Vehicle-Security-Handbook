@@ -1,0 +1,34 @@
+---
+import { site } from '../site.config';
+import { formatDate } from '../lib/dates';
+import { url } from '../lib/url';
+---
+
+<footer>
+  <div class="wrap">
+    <p>
+      {site.name} is an independent learning resource for defensive engineering. It summarises standards and
+      regulations in its own words and does not replace the official documents.
+    </p>
+    <p>
+      Regulatory sources last checked on {formatDate(site.sourcesChecked)}.{' '}
+      <a href={url('/about/')}>How pages are checked and how to report an error</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 4rem;
+    padding-block: 2rem 3rem;
+    color: var(--muted);
+    font-size: 0.97rem;
+  }
+  p {
+    max-width: 78ch;
+  }
+  p + p {
+    margin-top: 0.6rem;
+  }
+</style>

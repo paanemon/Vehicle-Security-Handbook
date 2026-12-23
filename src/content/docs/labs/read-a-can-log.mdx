@@ -1,0 +1,62 @@
+---
+title: "Lab: read a CAN log"
+nav: Read a CAN log
+summary: Decode ten seconds of traffic from a fictional vehicle and get a feel for what normal looks like.
+section: labs
+order: 1
+level: Beginner
+facts:
+  - { label: Objective, value: "Interpret identifiers, timing and values in a CAN log." }
+  - { label: Prerequisites, value: "None. The in-vehicle networks page helps." }
+  - { label: Time, value: "About 30 minutes" }
+  - { label: Safety boundary, value: "Synthetic file only. Do not record or send traffic on a real vehicle." }
+terms: [can, ecu]
+---
+
+## The data
+
+<Download file="can-log-normal.csv" />
+
+Each row has a time in seconds, an identifier, a length and the data bytes in hexadecimal. In this toy format, **byte 0 is a counter** that runs from 0 to 15 and starts again. **Bytes 1 and 2 are the value**, high byte first.
+
+The fictional message list:
+
+| Identifier | Meaning | Sent every | How to read the value |
+| --- | --- | --- | --- |
+| 0x110 | Motor speed | 20 ms | Value in rpm |
+| 0x1B0 | Vehicle speed | 50 ms | Value × 0.1 km/h |
+| 0x2A0 | Driver door | 100 ms | 0 closed, 1 open |
+| 0x310 | Battery charge | 200 ms | Value × 0.1 % |
+| 0x3C0 | Cabin temperature | 500 ms | Value × 0.1 °C |
+| 0x4F0 | Trip distance | 1 s | Value × 0.1 km |
+
+<CanTiming file="can-log-normal.csv" />
+
+## Steps
+
+1. Open the file and find the first row with identifier `1B0`. Its data is `00 01 2C`.
+2. Take bytes 1 and 2, `01 2C`, and convert them from hexadecimal. 0x012C is 300, so the speed is 30.0 km/h.
+3. Decode the first and last motor speed (`110`). Is the vehicle speeding up or slowing down?
+4. Find the battery charge and cabin temperature.
+5. Count how many `2A0` rows there are in ten seconds. Does this match the message list?
+6. Look at the counter of any one identifier. What happens after 0F?
+
+## Expected output
+
+<details>
+<summary>Show the answers</summary>
+
+| Question | Answer |
+| --- | --- |
+| First and last motor speed | 1200 rpm and 1999 rpm (`04 B0` and `07 CF`) |
+| First and last vehicle speed | 30.0 km/h and 42.0 km/h (`01 2C` and `01 A4`), so it is speeding up |
+| Battery charge | 74.2 % |
+| Cabin temperature | 21.5 °C |
+| Door messages | 100, which matches one every 100 ms |
+| Counter after 0F | It returns to 00 |
+
+</details>
+
+## What to take away
+
+Traffic is regular. Each identifier has a rhythm, a sensible range and a counter that steps by one. That regularity makes detection possible, as the [next lab](/labs/find-anomalies/) shows. Notice too what is missing: nothing in a row says which device sent it.

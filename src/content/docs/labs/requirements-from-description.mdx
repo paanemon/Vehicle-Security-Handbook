@@ -1,0 +1,65 @@
+---
+title: "Lab: extract security requirements"
+nav: Extract requirements
+summary: Turn a product manager's description into cybersecurity requirements that a tester could check.
+section: labs
+order: 7
+level: Intermediate
+facts:
+  - { label: Objective, value: "Write clear, testable cybersecurity requirements and spot missing information." }
+  - { label: Prerequisites, value: "The lifecycle overview" }
+  - { label: Time, value: "About 45 minutes" }
+  - { label: Safety boundary, value: "Fictional feature. Writing exercise only." }
+terms: [cybersecuritygoal, verification, traceability, authorization]
+sources: [iso21434]
+---
+
+## The description
+
+> **Feature: Guest Key (fictional)**
+>
+> Owners can send a digital key to a friend from the app. The friend gets a link, installs the app and can open and drive the car. The owner can say how long the key works. It should be quick, so we do not want too many confirmations. It must also work in underground car parks with no reception. The owner can cancel the key whenever they like. We would like to see how often people use it.
+
+## Steps
+
+1. Underline every sentence that affects security or privacy.
+2. Write at least six requirements. Use the form *"The [system] shall [do something measurable]."*
+3. For each, name the harm it prevents and how you would test it.
+4. Find two statements that conflict, and propose a compromise.
+5. List the questions you would take back to the product manager.
+
+## What makes a requirement testable
+
+| Vague | Testable |
+| --- | --- |
+| The key shall be secure | The vehicle shall reject a guest key after its end time |
+| Links should not be shared | An invitation link shall work once and expire after 24 hours |
+| Access must be logged | The app shall show the owner each use of a guest key within 5 minutes of reconnection |
+
+## Expected output
+
+Six or more requirements with a test idea each, one conflict with a compromise and a list of open questions.
+
+<details>
+<summary>Compare requirements</summary>
+
+| Requirement | Harm prevented | Test idea |
+| --- | --- | --- |
+| An invitation link shall be usable once and expire after 24 hours | A forwarded link gives a stranger access | Open it twice, and open it after expiry |
+| The app shall ask the owner to confirm with a second factor before sending a key | A stolen phone hands out keys | Try to send without the factor |
+| A guest key shall not be able to create or share further keys | Access spreads without the owner's knowledge | Attempt it with a guest account |
+| The vehicle shall reject a guest key after its end time, without a network connection | Access continues underground | Set the time past expiry with no reception |
+| The vehicle shall stop accepting a cancelled key at the latest when its short validity period ends | Cancellation has no effect offline | Cancel while the vehicle is offline |
+| The app shall list all active keys, and the vehicle shall confirm removal | Forgotten or hidden access | Compare the app's list with the vehicle's |
+| Usage statistics shall contain no location and no guest identity | Tracking of friends and family | Inspect the transmitted data |
+
+</details>
+
+<details>
+<summary>Compare the conflict and open questions</summary>
+
+**Conflict:** "cancel whenever they like" and "works with no reception". A vehicle that is offline cannot learn about a cancellation. **Compromise:** guest keys are valid for a short period, such as eight hours, and renew when the vehicle or phone is online. Tell the owner how long a cancellation can take.
+
+**Questions:** What happens if a key is cancelled while the friend is driving? Is there a speed or area limit? What if the owner sells the car? Who sees the statistics, and for how long?
+
+</details>

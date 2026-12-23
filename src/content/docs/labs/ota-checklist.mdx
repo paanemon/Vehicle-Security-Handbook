@@ -1,0 +1,74 @@
+---
+title: "Lab: assess an OTA update workflow"
+nav: OTA checklist
+summary: Check a fictional over-the-air update process against a defensive checklist and write up what is missing.
+section: labs
+order: 6
+level: Intermediate
+facts:
+  - { label: Objective, value: "Compare a described process with a checklist and separate what is shown from what is assumed." }
+  - { label: Prerequisites, value: "The secure software updates page" }
+  - { label: Time, value: "About 40 minutes" }
+  - { label: Safety boundary, value: "Paper review of a fictional process." }
+terms: [ota, sums, antirollback, integrity]
+sources: [uptane, r156, iso24089]
+---
+
+## The workflow
+
+> **Sample Motors update process (fictional)**
+>
+> Developers push code to a shared repository. The build server compiles it and signs the result automatically with the release key, which is stored on the server. A release manager checks the test report and clicks Publish.
+>
+> The package goes to all vehicles of the model overnight. The telematics unit downloads it over TLS, checks the signature and sends it to the target ECU over CAN. The ECU installs it at once and restarts.
+>
+> If installation fails, the owner is asked to visit a workshop. The server records which vehicles downloaded the package.
+
+## Steps
+
+1. Read the workflow twice.
+2. Tick an item only if the text **shows** that it is done. An assumption is not evidence.
+3. For each empty box, write one sentence on the consequence.
+4. Choose three improvements in order of priority.
+
+<Checklist
+  id="ota-lab"
+  items={[
+    'The link between vehicle and server is protected',
+    'The package itself is signed, not only the link',
+    'Signing needs approval from someone other than the author',
+    'The release key is kept in dedicated protected hardware',
+    'The target ECU verifies the package for itself',
+    'Older, vulnerable versions are refused',
+    'The vehicle must be in a safe state before installation',
+    'The user is informed before and after the update',
+    'The vehicle recovers by itself if installation fails',
+    'The release goes out in stages, with rules for pausing',
+    'The effect on type approval and other systems is assessed',
+    'The result of each installation is recorded',
+  ]}
+/>
+
+## Expected output
+
+A completed checklist, one sentence per gap and three prioritised improvements.
+
+<details>
+<summary>Compare your ticks</summary>
+
+Only the first two are clearly shown. Some are partly met and tempting to tick:
+
+- **Approval:** a manager clicks Publish, but the package is already signed by then. Anyone who reaches the build server has a signed package.
+- **Verification:** the telematics unit checks the signature. The target ECU trusts it blindly.
+- **Records:** the server knows who downloaded the package, not who installed it successfully.
+
+</details>
+
+<details>
+<summary>Compare priorities</summary>
+
+1. **Move signing into an HSM and after approval.** One compromised server can currently release software to the whole fleet.
+2. **Check safe state and recover automatically.** Installing at once can disable a function while driving. This is a safety issue.
+3. **Verify at the target ECU and roll out in stages.** Both limit the damage of anything that gets past the first two.
+
+</details>

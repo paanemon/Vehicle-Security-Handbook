@@ -1,0 +1,10 @@
+---
+/** Replaces <a> in MDX: adds the GitHub Pages base path to internal links. */
+import { url } from '../lib/url';
+type Props = astroHTML.JSX.AnchorHTMLAttributes;
+const { href = '', ...rest } = Astro.props;
+---
+
+<a href={url(String(href))} {...rest}>
+  <slot />
+</a>

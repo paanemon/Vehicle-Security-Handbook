@@ -1,0 +1,112 @@
+---
+title: TARA step by step
+nav: TARA step by step
+summary: From drawing the system boundary to deciding what to do with the risk that is left. Each step says what goes in, what comes out and what usually goes wrong.
+section: risk-assessment
+order: 1
+level: Intermediate
+terms: [item, trustboundary, asset, damagescenario, threatscenario, impact, attackpath, attackfeasibility, risktreatment, cybersecuritygoal, cybersecurityclaim, residualrisk, traceability]
+mistakes:
+  - claim: "High attack feasibility means the attack is difficult."
+    fact: "It is the other way round. High feasibility means it is easy to carry out."
+  - claim: "Impact should be lowered because we already have a control."
+    fact: "Impact describes the harm if the attack succeeds. Controls mostly change feasibility."
+  - claim: "Retaining a risk needs no paperwork."
+    fact: "It needs a reason, an owner and usually a claim that has to stay true."
+sources: [iso21434, sp80030, r155]
+---
+
+<Flow
+  caption="The order matters less than the links. Each output refers back to its input."
+  steps={[
+    { label: '1. Define the item' },
+    { label: '2. Identify assets' },
+    { label: '3. Describe damage' },
+    { label: '4. Describe threats' },
+    { label: '5. Rate impact' },
+    { label: '6. Analyse attack paths' },
+    { label: '7. Rate feasibility' },
+    { label: '8. Determine risk' },
+    { label: '9. Treat the risk', check: true },
+  ]}
+/>
+
+## 1. Define the item and its boundary
+
+Describe the function, its components, its interfaces and its environment. Write down what is **outside** and what you assume about it. "The backend authenticates every user" is an assumption, and someone has to confirm it.
+
+**Common problem:** the boundary is drawn around one supplier's part, so nobody analyses the connection between parts.
+
+## 2. Identify assets
+
+An asset is something whose compromise leads to harm. For each one, note which property matters: **confidentiality**, **integrity** or **availability**. Some methods add authenticity and others.
+
+Keys, firmware, control messages, personal data and logs are typical. A single asset can appear several times, once per property.
+
+## 3. Describe damage scenarios
+
+State the harm to a person or organisation, not the technical event. "The database is read" is an event. "The owner's travel history is exposed to a stranger" is a damage scenario.
+
+## 4. Describe threat scenarios
+
+Link an asset, a property and a cause: *forging of the remote unlock command leads to loss of its integrity, so a stranger can open the vehicle*. STRIDE and the threats listed in UN R155 Annex 5 are useful prompts.
+
+## 5. Rate impact
+
+ISO/SAE 21434 considers four categories: **safety, financial, operational and privacy**. Each is rated on a scale from negligible to severe, and road users come first. Keep the four ratings separate. Merging them early hides why a scenario matters.
+
+## 6. Analyse attack paths
+
+Describe at a conceptual level what would have to go wrong for the threat to happen. You need enough detail to see which control breaks the path. Work from the goal downwards with an attack tree, or from known weaknesses upwards, or both.
+
+## 7. Rate attack feasibility
+
+Three approaches are common:
+
+| Approach | Judges | Good for |
+| --- | --- | --- |
+| Attack potential | Time, expertise, knowledge of the item, window of opportunity, equipment | Detailed analysis of a concrete design |
+| CVSS-based | Exploitability characteristics of a vulnerability | Rating known software weaknesses |
+| Attack vector | How remote the attacker can be | Early concept work with little detail |
+
+None of them is universally required. Choose one, define each level, and calibrate it on a few examples so that two analysts reach similar results.
+
+## 8. Determine the risk
+
+Combine impact and feasibility using a matrix or formula your organisation has approved. This handbook uses an illustrative matrix with values from 1 (lowest) to 5 (highest):
+
+| Impact | Very low feasibility | Low feasibility | Medium feasibility | High feasibility |
+| --- | --- | --- | --- | --- |
+| Severe | 2 | 3 | 4 | 5 |
+| Major | 1 | 2 | 3 | 4 |
+| Moderate | 1 | 2 | 2 | 3 |
+| Negligible | 1 | 1 | 1 | 1 |
+
+<Callout title="These values are illustrative">
+
+The matrix is written for teaching. It is not taken from a standard. Your organisation sets its own and explains it.
+
+</Callout>
+
+## 9. Treat the risk
+
+| Decision | Meaning | Example |
+| --- | --- | --- |
+| Avoid | Remove the cause | Drop the feature or interface |
+| Reduce | Lower the feasibility or impact | Add authentication and define a cybersecurity goal |
+| Share | Agree that another party handles part of it | The backend operator takes on a defined duty |
+| Retain | Accept what is left, with reasons | A low risk is recorded and monitored |
+
+**Reducing** a risk leads to a cybersecurity goal and then to requirements. **Sharing or retaining** leads to a cybersecurity claim: a statement that must remain true, such as "the unit is mounted behind the instrument panel". What is left after treatment is the **residual risk**. Someone with authority accepts it by name.
+
+## Keep the links
+
+Give every asset, scenario, path, goal and requirement an identifier. When something changes you can then follow the links and see what to revisit. The [traceability page](/lifecycle/traceability/) shows a full chain.
+
+## When to reassess
+
+- The design, interfaces or suppliers change.
+- A vulnerability or incident affects a similar product.
+- An assumption or claim stops being true.
+- Tools or knowledge make an attack easier than you rated it.
+- The product enters a new market, vehicle or use.

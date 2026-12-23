@@ -1,0 +1,52 @@
+---
+title: Supply-chain compromise
+nav: Supply chain
+summary: "A vehicle contains software and parts from dozens of companies. A weakness introduced upstream arrives with a valid signature and a delivery note."
+section: attack-vectors
+order: 8
+level: Intermediate
+layers: [Factory and suppliers, ECUs, Cloud and apps]
+terms: [sbom, sca, oem]
+sources: [r155original, sp800218, iso21434, autoisac]
+---
+
+## In plain language
+
+Attackers may target a smaller supplier to reach a larger customer. It can also happen without malice, for example when a supplier reuses a test key or ships a component it no longer maintains.
+
+**Affected layers:** Factory and suppliers, ECUs, cloud and apps.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Hidden weaknesses in trusted parts |
+| Safety | Counterfeit or altered components behave unpredictably |
+| Privacy | Suppliers hold more vehicle data than needed |
+| Operational | Production stops, long recovery |
+
+## How to prevent it
+
+- Set security responsibilities in an interface agreement.
+- Verify the origin and integrity of every software delivery.
+- Ask for a software bill of materials and a contact for vulnerabilities.
+- Limit supplier access to build and production systems.
+- Plan for a supplier that disappears.
+
+## How to notice it
+
+- Deliveries that differ from the declared contents.
+- Build results that cannot be reproduced.
+- Supplier accounts active outside agreed work.
+
+## Standards and practice
+
+ISO/SAE 21434 covers distributed activities between customer and supplier. UN R155 expects manufacturers to manage supplier risks.
+
+## Scenario
+
+<Callout type="example">
+
+A sensor supplier's build server is infected with ordinary ransomware. Nobody targeted vehicles, but Sample Motors cannot tell which recent deliveries are clean. Because each delivery was signed and logged, the team can roll back to the last build made before the infection and continue production within days.
+
+</Callout>

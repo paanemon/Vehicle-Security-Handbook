@@ -1,0 +1,52 @@
+---
+title: ECU firmware tampering
+nav: Firmware tampering
+summary: "Firmware decides what an ECU does. If it can be altered without anyone noticing, every other promise the ECU makes is in doubt."
+section: attack-vectors
+order: 6
+level: Intermediate
+layers: [ECUs]
+terms: [integrity, secureboot, antirollback, hsm, debugport]
+sources: [sp800193, r155original, iso21434]
+---
+
+## In plain language
+
+Altered firmware or calibration may come from an attacker, a counterfeit part, or an owner seeking more power or a disabled function. The motive differs, but the technical question is the same: can the vehicle tell?
+
+**Affected layers:** ECUs.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Persistent control over a unit |
+| Safety | Limits and checks removed |
+| Privacy | Hidden collection of data |
+| Operational | Emissions non-compliance, warranty fraud, early wear |
+
+## How to prevent it
+
+- Verify signatures before installing and again at every start.
+- Cover calibration data as well as code.
+- Refuse older versions with known weaknesses.
+- Lock debug interfaces per device.
+- Keep a lawful, documented route for legitimate modification.
+
+## How to notice it
+
+- Version or checksum reports that do not match the release list.
+- Reprogramming counters that rise without a workshop record.
+- Failed boot checks reported to the backend.
+
+## Standards and practice
+
+NIST SP 800-193 describes protection, detection and recovery for firmware. UN R155 lists vehicle code and data as a threat group.
+
+## Scenario
+
+<Callout type="example">
+
+A used vehicle dealer buys a car that performs oddly. The workshop tool reports that the engine controller's software does not match any release. The dealer restores the official version, and the manufacturer adds a check to its service process so that others catch the same thing sooner.
+
+</Callout>

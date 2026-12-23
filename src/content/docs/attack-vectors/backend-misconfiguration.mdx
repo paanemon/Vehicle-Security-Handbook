@@ -1,0 +1,52 @@
+---
+title: Misconfigured backend and fleet services
+nav: Backend misconfiguration
+summary: "Many serious exposures involve no clever technique. A storage area is public, a test system faces the internet, or an operator account can do everything."
+section: attack-vectors
+order: 12
+level: Intermediate
+layers: [Cloud and apps]
+terms: [leastprivilege, vsoc, authorization]
+sources: [r155original, sp80061, enisa]
+---
+
+## In plain language
+
+Cloud platforms are flexible and change daily. Settings drift, temporary exceptions become permanent and copies of real data end up in test environments. Fleet services add a multiplier, because one console may control thousands of vehicles.
+
+**Affected layers:** Cloud and apps.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Administrative functions exposed |
+| Safety | Mass commands sent by mistake or on purpose |
+| Privacy | Bulk exposure of location and customer data |
+| Operational | Fleet standstill, legal and notification duties |
+
+## How to prevent it
+
+- Define infrastructure as code, and review changes.
+- Check configuration continuously against a baseline.
+- Separate development, test and production. Keep real data out of test.
+- Require a second person for actions that affect many vehicles.
+- Collect less data, and delete it sooner.
+
+## How to notice it
+
+- Storage or services that become public.
+- New administrator rights.
+- Large exports or commands to unusually many vehicles.
+
+## Standards and practice
+
+UN R155 names backend servers as a threat group. Include the operator in incident exercises.
+
+## Scenario
+
+<Callout type="example">
+
+A developer copies a week of production data to a test system to chase a bug. The test system has no access control. An automated scan flags it two hours later and access logs show no visits. The team deletes the copy, creates a synthetic dataset for debugging and blocks exports to test accounts.
+
+</Callout>

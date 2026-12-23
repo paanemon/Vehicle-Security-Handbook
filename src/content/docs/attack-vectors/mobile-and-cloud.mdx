@@ -1,0 +1,52 @@
+---
+title: Compromised mobile apps and cloud services
+nav: Mobile and cloud
+summary: "If the backend can command a vehicle, then a weakness in the backend or app is a weakness in the vehicle, often in many vehicles at once."
+section: attack-vectors
+order: 2
+level: Intermediate
+layers: [Cloud and apps]
+terms: [authentication, authorization, tls, vsoc]
+sources: [nhtsa, r155original, sp800218]
+---
+
+## In plain language
+
+Remote features route through servers and phones. An attacker does not need to touch the vehicle if the server will act on their behalf. The most common root cause is a missing check on whether this user may do this to that vehicle.
+
+**Affected layers:** Cloud and apps.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Remote functions misused at scale |
+| Safety | Unexpected actions, such as lights or climate changing while driving |
+| Privacy | Location history and personal details exposed |
+| Operational | Services suspended, customers locked out |
+
+## How to prevent it
+
+- Check ownership and rights at the server for every request.
+- Offer a second factor and notify the owner of new logins.
+- Keep no secrets in the app. Assume its contents are public.
+- Limit how many vehicles one account can address, and how fast.
+- Let the vehicle refuse commands that are unsafe in its current state.
+
+## How to notice it
+
+- One account touching many vehicles.
+- Requests with sequential vehicle identifiers.
+- Commands from unusual regions or at unusual volume.
+
+## Standards and practice
+
+Treat the backend as part of the TARA even when a different team runs it. Secure development practice such as NIST SP 800-218 applies to both app and server.
+
+## Scenario
+
+<Callout type="example">
+
+During a design review, a tester at Sample Motors changes the vehicle identifier in a request on the staging system and receives another test car's status. The server had checked that the user was logged in, but not that the car was theirs. The team adds an ownership check to a shared component, so every endpoint gets it.
+
+</Callout>

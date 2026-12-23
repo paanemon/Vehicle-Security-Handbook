@@ -1,0 +1,20 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { url } from '../lib/url';
+---
+
+<Doc title="Page not found" description="This address does not match a page in the handbook.">
+  <h1>Page not found</h1>
+  <div class="prose">
+    <p>This address does not match a page in the handbook. It may have been renamed.</p>
+    <p>
+      Use Search in the header, pick a section from the menu, or <a href={url('/')}>go to the homepage</a>.
+    </p>
+  </div>
+</Doc>
+
+<style>
+  h1 {
+    margin-block: 0.8rem 1rem;
+  }
+</style>

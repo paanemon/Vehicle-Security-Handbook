@@ -1,0 +1,61 @@
+---
+title: "Lab: review a secure boot design"
+nav: Secure boot review
+summary: Read a short fictional design description and find six weaknesses before the project commits to it.
+section: labs
+order: 5
+level: Advanced
+facts:
+  - { label: Objective, value: "Assess a boot design against chain of trust, rollback, debug and recovery principles." }
+  - { label: Prerequisites, value: "The secure boot page" }
+  - { label: Time, value: "About 45 minutes" }
+  - { label: Safety boundary, value: "Document review only. Recommend fixes, not ways around the design." }
+terms: [secureboot, rot, antirollback, debugport]
+sources: [sp800193]
+---
+
+## The design under review
+
+> **SeatMaster ECU, boot concept, draft 3 (fictional)**
+>
+> 1. At power-on, code in read-only memory loads the bootloader from flash and checks its signature. The public key is stored in one-time programmable memory.
+> 2. The bootloader calculates a CRC-32 of the application and compares it with a stored value.
+> 3. If the comparison fails, the event is written to a log and the application starts.
+> 4. Calibration data is loaded by the application. It is not checked, because workshops change it often.
+> 5. Any application signed by the release key can be installed, including earlier versions.
+> 6. The debug port is protected by a password. All units share it so that returned parts can be analysed.
+> 7. If no valid application is found, the unit enters recovery mode and accepts an image over the diagnostic connection. The recovery code does not check signatures because it must work when the crypto library is damaged.
+
+## Steps
+
+1. Draw the chain of trust. Mark each arrow as *verified* or *not verified*.
+2. For every weak point, note the statement number, the consequence and a recommendation.
+3. Say which one you would fix first, and why.
+4. Name one thing the design does well.
+
+## Expected output
+
+A list of six findings with recommendations, in priority order.
+
+<details>
+<summary>Show the six findings</summary>
+
+| Statement | Finding | Recommendation |
+| --- | --- | --- |
+| 2 | A CRC detects accidents, not tampering. The chain of trust ends at the bootloader. | Verify a signature over the application |
+| 3 | A failed check has no effect | Define a safe reaction, such as a verified fallback |
+| 4 | Calibration can change behaviour as much as code can | Sign calibration data and give workshops signed sets |
+| 5 | Old versions with known weaknesses are accepted | Add a protected minimum version |
+| 6 | One leaked password opens every unit | Use a challenge that is unique to each device, and log its use |
+| 7 | Recovery mode bypasses all other protection | Put the check in read-only code, so it survives a damaged library |
+
+**Done well:** the first stage is verified by unchangeable code with a protected key. The foundation is sound, and the fixes build on it.
+
+</details>
+
+<details>
+<summary>Which to fix first?</summary>
+
+A strong case can be made for statement 7. As long as recovery accepts anything, fixing the others adds little, because someone would take the recovery route. Another good answer is 2 and 3 together, since they affect every normal start.
+
+</details>

@@ -1,0 +1,52 @@
+---
+title: Insecure boot and update processes
+nav: Insecure boot and update
+summary: "The boot process and the update process decide which software runs. A gap in either lets someone else decide."
+section: attack-vectors
+order: 7
+level: Intermediate
+layers: [ECUs, Connected units, Cloud and apps]
+terms: [secureboot, ota, antirollback, rot, sums]
+sources: [uptane, r156, iso24089, sp800193]
+---
+
+## In plain language
+
+Boot and update are close relatives. One checks software at start, the other checks it on arrival. Weaknesses usually hide in the edges: an unchecked second stage, a recovery mode without verification, or an old version that still passes because it was once signed.
+
+**Affected layers:** ECUs, connected units, cloud and apps.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Unauthorised software installed as if it were official |
+| Safety | A failed or interrupted update leaves a function unavailable |
+| Privacy | Update channel reveals vehicle details |
+| Operational | Fleet-wide outage, costly workshop campaigns |
+
+## How to prevent it
+
+- Verify at the target ECU as well as the unit that receives the file.
+- Separate the roles that build, approve and distribute.
+- Apply the same checks to recovery and factory modes.
+- Block rollback to vulnerable versions.
+- Keep a known-good image and test power loss at every stage.
+
+## How to notice it
+
+- Rising numbers of rejected packages.
+- Vehicles that report a version nobody released to them.
+- Updates that stop at the same step.
+
+## Standards and practice
+
+UN R156 and ISO 24089 cover update management. The [OTA checklist lab](/labs/ota-checklist/) walks through a review.
+
+## Scenario
+
+<Callout type="example">
+
+In a rehearsal, a team interrupts power during an update of a seat controller. The unit restarts into recovery mode and accepts an unsigned test file. Recovery mode had been written early in the project and never revisited. It now uses the same verification code as the normal path.
+
+</Callout>

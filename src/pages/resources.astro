@@ -1,0 +1,99 @@
+---
+import Doc from '../layouts/Doc.astro';
+import SourceList from '../components/SourceList.astro';
+import { sources } from '../data/sources';
+import { url } from '../lib/url';
+
+const groups: { id: string; title: string; intro: string; ids: string[] }[] = [
+  {
+    id: 'regulations',
+    title: 'Regulations',
+    intro: 'Binding where a country has adopted them. Read the official text for anything you will rely on.',
+    ids: [
+      'r155',
+      'r155original',
+      'r156',
+      'r156series01',
+      'gsr',
+      'cra',
+      'craLcat',
+      'bis',
+      'gb44495',
+      'ais189',
+    ],
+  },
+  {
+    id: 'standards',
+    title: 'Standards',
+    intro: 'ISO documents are sold by ISO and national bodies. AUTOSAR, CycloneDX and SPDX are free to read.',
+    ids: [
+      'iso21434',
+      'iso24089',
+      'iso26262',
+      'iso5112',
+      'iso14229',
+      'iso13400',
+      'iso11898',
+      'iso29147',
+      'iso30111',
+      'autosarSecoc',
+      'autosarSecocSws',
+      'cyclonedx',
+      'spdx',
+    ],
+  },
+  {
+    id: 'guidance',
+    title: 'Guidance',
+    intro: 'Voluntary, free and often the best place to start.',
+    ids: ['nhtsa', 'autoisac', 'enisa', 'sp80030', 'sp80057', 'sp80061', 'sp800193', 'sp800218'],
+  },
+  {
+    id: 'research',
+    title: 'Research papers',
+    intro: 'The first two shaped the field. Read them for their analysis of why weaknesses arise.',
+    ids: ['koscher', 'checkoway', 'v2xsurvey', 'cvdauto'],
+  },
+  {
+    id: 'vulnerabilities',
+    title: 'Vulnerability databases and disclosure',
+    intro: 'Found a weakness in a product? Contact its maker privately first. The CERT guide explains how.',
+    ids: ['cvdguide', 'cve', 'nvd', 'kev', 'autovulndb'],
+  },
+  {
+    id: 'communities',
+    title: 'Organisations and communities',
+    intro: 'Places to meet practitioners and follow new work.',
+    ids: ['autoisac', 'asrg', 'uptane'],
+  },
+];
+const unchecked = Object.values(sources).filter((s) => !s.checked).length;
+---
+
+<Doc
+  title="Resources"
+  description="Official standards, regulations, guidance, research, vulnerability databases and communities for automotive cybersecurity."
+  headings={groups.map((g) => ({ slug: g.id, text: g.title }))}
+>
+  <h1>Resources</h1>
+  <div class="prose">
+    <p>
+      Primary sources come first. Material from companies is labelled Vendor. {unchecked} links are flagged
+      because they were not looked up in the last review. New here? The{' '}
+      <a href={url('/#route')}>learning route</a> puts the site's own pages in order.
+    </p>
+    {groups.map((g) => (
+      <>
+        <h2 id={g.id}>{g.title}</h2>
+        <p>{g.intro}</p>
+        <SourceList ids={g.ids} />
+      </>
+    ))}
+  </div>
+</Doc>
+
+<style>
+  h1 {
+    margin-block: 0.8rem 1rem;
+  }
+</style>

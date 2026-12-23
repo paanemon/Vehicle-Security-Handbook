@@ -1,0 +1,135 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { glossary } from '../data/glossary';
+---
+
+<Doc
+  title="Glossary and acronyms"
+  description="Automotive cybersecurity terms in plain language. Filter by term, acronym or any word in a definition."
+>
+  <h1>Glossary and acronyms</h1>
+  <p class="summary">
+    Terms in plain language, written for this site. Standards define many of them more precisely.
+  </p>
+  <div class="filter" data-glossary>
+    <label for="term-filter">Filter terms</label>
+    <input id="term-filter" class="field" type="search" autocomplete="off" />
+    <span class="check">
+      <input type="checkbox" id="acronyms" />
+      <label for="acronyms">Acronyms only</label>
+    </span>
+    <p role="status" data-count>
+      {glossary.length} terms
+    </p>
+  </div>
+  <dl data-terms>
+    {glossary.map((t) => (
+      <div id={t.id} data-acronym={t.expansion ? '' : undefined}>
+        <dt>
+          {t.term}
+          {t.expansion && <span>{t.expansion}</span>}
+        </dt>
+        <dd>{t.definition}</dd>
+      </div>
+    ))}
+  </dl>
+  <p data-empty hidden>
+    No term matches. Clear the filter, or use site search to look inside pages.
+  </p>
+</Doc>
+
+<style>
+  h1 {
+    margin-top: 0.8rem;
+  }
+  .summary {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    margin-top: 0.9rem;
+    max-width: 62ch;
+  }
+  .filter {
+    margin-top: 1.8rem;
+    display: grid;
+    gap: 0.4rem;
+    max-width: 34rem;
+  }
+  .filter > label {
+    font-weight: 700;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+  }
+  .check input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+  }
+  .filter p {
+    color: var(--muted);
+  }
+  dl {
+    margin-top: 1rem;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 0.2rem 1.5rem;
+    padding-block: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+  dl > div[hidden] {
+    display: none;
+  }
+  dl > div:target {
+    background: var(--surface);
+  }
+  dt {
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  dt span {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.97rem;
+  }
+  dd {
+    margin: 0;
+    max-width: 62ch;
+  }
+  [data-empty] {
+    margin-top: 1rem;
+  }
+  @media (max-width: 640px) {
+    dl > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#term-filter');
+  if (input) {
+    const only = document.querySelector<HTMLInputElement>('#acronyms')!;
+    const count = document.querySelector('[data-glossary] [data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-terms] > div')];
+    const apply = () => {
+      const q = input.value.trim().toLowerCase();
+      rows.forEach(
+        (r) =>
+          (r.hidden =
+            !r.textContent!.toLowerCase().includes(q) || (only.checked && r.dataset.acronym === undefined)),
+      );
+      const n = rows.filter((r) => !r.hidden).length;
+      count.textContent = `${n} ${n === 1 ? 'term' : 'terms'}`;
+      empty.hidden = n > 0;
+    };
+    input.addEventListener('input', apply);
+    only.addEventListener('change', apply);
+  }
+</script>

@@ -1,0 +1,93 @@
+---
+/** Checkboxes remembered in this browser only. Each list needs its own id. */
+interface Props {
+  id: string;
+  items: string[];
+}
+const { id, items } = Astro.props;
+---
+
+<div class="checklist" data-checklist={id}>
+  <ul class="list">
+    {items.map((item, i) => (
+      <li>
+        <input type="checkbox" id={`${id}-${i}`} />
+        <label for={`${id}-${i}`}>{item}</label>
+      </li>
+    ))}
+  </ul>
+  <p class="foot">
+    <span data-count role="status">
+      0 of {items.length} checked
+    </span>
+    <button type="button" class="button" data-reset>
+      Clear all
+    </button>
+  </p>
+</div>
+
+<style>
+  .list {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+  .list li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+  }
+  input {
+    width: 22px;
+    height: 22px;
+    margin: 0.72rem 0 0;
+    flex: none;
+    accent-color: var(--accent);
+  }
+  label {
+    padding-block: 0.6rem;
+    flex: 1;
+  }
+  li:hover {
+    background: var(--surface);
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+</style>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('[data-checklist]')) {
+    const key = `checklist:${list.dataset.checklist}`;
+    const boxes = [...list.querySelectorAll<HTMLInputElement>('input')];
+    const count = list.querySelector('[data-count]')!;
+    const show = () =>
+      (count.textContent = `${boxes.filter((b) => b.checked).length} of ${boxes.length} checked`);
+    const save = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(boxes.map((b) => b.checked)));
+      } catch {
+        // Storage can be blocked. The list still works for this visit.
+      }
+      show();
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) ?? '[]') as boolean[];
+      boxes.forEach((b, i) => (b.checked = Boolean(saved[i])));
+    } catch {
+      // Ignore unreadable data and start with an empty list.
+    }
+    boxes.forEach((b) => b.addEventListener('change', save));
+    list.querySelector('[data-reset]')!.addEventListener('click', () => {
+      boxes.forEach((b) => (b.checked = false));
+      save();
+    });
+    show();
+  }
+</script>

@@ -1,0 +1,52 @@
+---
+title: Denial of service and resource exhaustion
+nav: Denial of service
+summary: "Not every attack steals or changes something. Making a system too busy to do its job can be enough, and in a vehicle timing is part of safety."
+section: attack-vectors
+order: 10
+level: Intermediate
+layers: [In-vehicle network, Connected units, Cloud and apps, Wireless]
+terms: [dos, can, idps]
+sources: [koscher, r155original, v2xsurvey]
+---
+
+## In plain language
+
+Networks, processors, memory, storage and batteries are all limited. Someone may exhaust them on purpose. A misbehaving component may do the same by accident, so good design handles both.
+
+**Affected layers:** In-vehicle network, connected units, cloud and apps, wireless.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Monitoring blinded while something else happens |
+| Safety | Late or missing messages for time-critical functions |
+| Privacy | Usually none directly |
+| Operational | Drained battery, failed services, stranded vehicles |
+
+## How to prevent it
+
+- Limit message rates at the gateway and in each service.
+- Reserve bandwidth and processing time for critical functions.
+- Set quotas for memory, storage and logs.
+- Define a degraded mode, and tell the driver clearly.
+- Prevent the vehicle from being kept awake indefinitely.
+
+## How to notice it
+
+- Bus load above its normal range.
+- Missed deadlines or repeated restarts.
+- Battery drain while parked.
+
+## Standards and practice
+
+Availability is a property to rate in the TARA. Agree degraded modes with functional safety, as described in the [ISO 26262 page](/regulations/iso-26262/).
+
+## Scenario
+
+<Callout type="example">
+
+A faulty charging station sends malformed requests to a parked car all night. The charging unit answers each one and never sleeps. By morning the 12-volt battery is flat. The update adds a limit on retries and lets the unit sleep after ten failures.
+
+</Callout>

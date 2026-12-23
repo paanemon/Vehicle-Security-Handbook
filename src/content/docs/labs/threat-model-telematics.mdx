@@ -1,0 +1,72 @@
+---
+title: "Lab: threat model a telematics system"
+nav: Threat model telematics
+summary: Draw a fictional fleet telematics system, mark its trust boundaries and list the threats worth discussing.
+section: labs
+order: 3
+level: Intermediate
+facts:
+  - { label: Objective, value: "Produce a data flow diagram with trust boundaries and a short, prioritised threat list." }
+  - { label: Prerequisites, value: "The threat modelling page" }
+  - { label: Time, value: "About 60 minutes. Better in a pair." }
+  - { label: Safety boundary, value: "Paper exercise. Describe threats and controls, not attack procedures." }
+terms: [trustboundary, stride, attacksurface]
+sources: [stride, iso21434]
+---
+
+## The system
+
+**Parcel Sprint** is a fictional delivery company with 200 vans. Each van has a **FleetBox** that:
+
+- reads speed, distance and fault codes through the diagnostic connector,
+- receives position from GNSS,
+- sends data every minute to the **FleetCloud** service over a cellular connection,
+- accepts new settings from FleetCloud, such as the reporting interval,
+- offers Bluetooth so that an installer's phone can set it up.
+
+Dispatchers use a **web console** to see vans on a map and to change settings. FleetCloud is run by an outside provider, which has its own support staff.
+
+## Steps
+
+1. Draw each element as a box and each data flow as an arrow. Label the arrows with the data they carry.
+2. Mark where data crosses from one level of trust to another. Expect at least four boundaries.
+3. For every arrow that crosses a boundary, go through the [STRIDE list](/risk-assessment/threat-modelling/#stride-for-vehicles) and note what applies.
+4. Write each threat as one sentence: *asset, property, cause, harm*.
+5. Choose the five that matter most and propose one control for each.
+6. List every assumption you made.
+
+## Expected output
+
+A diagram, five to ten threats, five controls and a list of assumptions.
+
+<details>
+<summary>Compare trust boundaries</summary>
+
+1. Between the FleetBox and the van's internal networks
+2. Between Bluetooth range and the FleetBox
+3. Between the FleetBox and FleetCloud
+4. Between the web console and FleetCloud
+5. Between Parcel Sprint and the provider's support staff
+
+The fifth is easy to miss, because it is a boundary between organisations rather than devices.
+
+</details>
+
+<details>
+<summary>Compare threats and controls</summary>
+
+| Threat | Harm | Control |
+| --- | --- | --- |
+| Bluetooth setup stays open after installation, so a stranger changes settings | Wrong data, or a foothold in the van | Disable setup after installation. Re-enable it only from the console. |
+| A compromised FleetBox writes to the van's networks | Possible safety harm | Read-only hardware interface, or a gateway that blocks writes |
+| A console account is taken over and shows where every van and driver is | Privacy harm, theft planning | Second factor, access by depot, alerts on bulk viewing |
+| Settings are accepted from a false server | Loss of tracking | Mutual authentication, signed settings |
+| Provider support staff browse location history | Privacy harm | Approval per access, a log the customer can read |
+
+</details>
+
+## Questions to discuss
+
+- The FleetBox only needs to read. What does that suggest for its hardware?
+- Drivers are tracked during breaks. Is that a security threat, a privacy issue or both?
+- What happens to a FleetBox when a van is sold?

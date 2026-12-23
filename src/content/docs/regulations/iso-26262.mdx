@@ -1,0 +1,55 @@
+---
+title: "ISO 26262: functional safety and security"
+nav: ISO 26262
+summary: ISO 26262 deals with harm caused by faults. Cybersecurity deals with harm caused by people. The two share a vehicle, so their analyses have to talk to each other.
+section: regulations
+order: 5
+level: Beginner
+reviewed: 2026-12-23
+facts:
+  - { label: Type, value: "Standard. Voluntary, and widely required by contract." }
+  - { label: Applies to, value: "Safety-related electrical and electronic systems in series-production road vehicles." }
+  - { label: Current edition, value: "Second edition, December 2018, in twelve parts. A third edition is at the draft stage." }
+  - { label: Access, value: "Paid document. This page is a summary in original wording and does not replace it." }
+terms: [hara, asil, tara, impact, attackfeasibility]
+mistakes:
+  - claim: "A function with a high ASIL is secure."
+    fact: "An ASIL shows how rigorously faults are handled. It says nothing about someone sending well-formed but malicious messages."
+  - claim: "Security problems cannot be safety problems."
+    fact: "An attack can cause the same hazard as a fault. That is why safety is one of the impact categories in a TARA."
+sources: [iso26262, iso26262status, iso21434, nhtsa]
+---
+
+## Objective and scope
+
+Functional safety means freedom from unreasonable risk caused by malfunctioning electronics. The standard starts with a **hazard analysis and risk assessment (HARA)**, assigns an **ASIL**, and sets how much rigour the development needs.
+
+## How it differs from cybersecurity
+
+| Aspect | Functional safety | Cybersecurity |
+| --- | --- | --- |
+| Cause of harm | Random hardware faults and systematic errors | An intelligent, adapting adversary |
+| Analysis | HARA | TARA |
+| How likelihood is judged | Exposure and controllability | Attack feasibility |
+| Kinds of harm | Injury to people | Safety, financial, operational and privacy harm |
+| Does risk change over time? | Mostly stable once the design is fixed | Grows as tools and knowledge spread |
+| Typical response | Detect the fault and move to a safe state | Prevent, detect, respond and update |
+
+## Where they meet
+
+- **Shared hazards.** Unintended braking is a hazard whether a sensor fails or a message is forged. The HARA is a useful input when rating safety impact in a TARA.
+- **Conflicting measures.** Security may want to block an unauthenticated message. Safety may need the function to stay available. The teams have to agree on a degraded mode.
+- **Timing.** Checking a message authentication code takes time, and safety functions have deadlines.
+- **False confidence.** A checksum that catches random corruption does not stop someone who can recalculate it.
+
+## Where it touches engineering work
+
+ISO 26262 asks for communication between safety and cybersecurity, but the security method itself lives in ISO/SAE 21434. In practice teams hold joint reviews at the concept phase, before the architecture freezes, and again before release. ISO <Cite id="iso26262status">reportedly started a ballot</Cite> on third-edition drafts in October 2026, so check the ISO catalogue for the current state.
+
+## A practical example
+
+<Callout type="example">
+
+A brake controller receives a deceleration request with a valid checksum but an invalid authentication code. Security first proposes dropping it without a trace. Safety points out that losing several requests in a row would also be hazardous. They agree on this: discard the message, use the last valid value for a short defined time, then switch to a degraded mode, tell the driver and record a security event.
+
+</Callout>

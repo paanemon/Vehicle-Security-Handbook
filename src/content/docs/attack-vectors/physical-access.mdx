@@ -1,0 +1,52 @@
+---
+title: Physical access and malicious peripherals
+nav: Physical access
+summary: "Vehicles are left in public places, serviced by strangers and resold. Some attackers will have hands-on time, so plan for it."
+section: attack-vectors
+order: 11
+level: Intermediate
+layers: [ECUs, Diagnostics, In-vehicle network, Connected units]
+terms: [debugport, obd, secureelement, hsm]
+sources: [checkoway, nhtsa, r155original]
+---
+
+## In plain language
+
+Physical access covers a USB stick left in a rental car, a plug-in adapter, an extra device in the wiring, and a unit bought online and opened on a bench. Bench work matters most when what it reveals applies to other vehicles.
+
+**Affected layers:** ECUs, diagnostics, in-vehicle network, connected units.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Secrets extracted from one unit and reused elsewhere |
+| Safety | Added devices disturb vehicle networks |
+| Privacy | Data recovered from scrapped or sold units |
+| Operational | Theft, warranty fraud |
+
+## How to prevent it
+
+- Use per-device keys, so one opened unit reveals nothing about others.
+- Lock debug ports and remove test pads where practical.
+- Treat USB content as untrusted. Accept only expected device types.
+- Keep critical wiring away from exposed places.
+- Provide a reliable way to erase data before resale.
+
+## How to notice it
+
+- Unknown devices or changed electrical behaviour on a network.
+- Housing or seal damage found in service.
+- Units that appear in a different vehicle than expected.
+
+## Standards and practice
+
+State physical assumptions in the item definition and record them as claims. They are easy to forget and easy to break in a later design.
+
+## Scenario
+
+<Callout type="example">
+
+A buyer of a second-hand infotainment unit finds the previous owner's home address and contacts. The manufacturer adds a full reset to the resale checklist, encrypts stored data with a key held in the unit's security hardware, and deletes that key during the reset.
+
+</Callout>

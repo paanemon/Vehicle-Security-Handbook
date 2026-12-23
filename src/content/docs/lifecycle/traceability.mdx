@@ -1,0 +1,72 @@
+---
+title: "Traceability: from threat to evidence"
+nav: Traceability
+summary: One fictional threat, followed from the risk assessment to a passed test, and then back again when something changes.
+section: lifecycle
+order: 1
+level: Advanced
+terms: [traceability, threatscenario, cybersecuritygoal, verification, validation, cybersecuritycase]
+mistakes:
+  - claim: "Traceability is paperwork for auditors."
+    fact: "Its daily use is answering one question: if this changes, what else do we have to look at?"
+  - claim: "Every requirement needs exactly one test."
+    fact: "Some need several, some are shown by review or analysis. What matters is that each has a planned method and a result."
+sources: [iso21434, r155original]
+---
+
+## One chain, start to finish
+
+This continues the [Connect One example](/risk-assessment/worked-example/).
+
+| Link | ID | Content |
+| --- | --- | --- |
+| Damage scenario | D2 | Driver is distracted or loses a function while driving |
+| Threat scenario | T2 | A compromised telematics unit sends messages it was never meant to send |
+| Risk | R2 | Severe impact, low feasibility, risk level 3 (illustrative) |
+| Goal | CG2 | The unit cannot influence driving functions |
+| System requirement | SYS-014 | The gateway shall forward from Connect One only messages on list L3 |
+| Software requirement | SW-GW-087 | The filter shall drop and count any message not on its list |
+| Implementation control | GW-FILTER | Default-deny filter module, configuration L3 version 5 |
+| Verification | TC-311 | Send every identifier from the unit's port. Only listed ones appear on other networks. |
+| Validation | VAL-06 | On a test vehicle at a proving ground, no action on the unit changes a driving function |
+| Evidence | EV-2201 | Reports for TC-311 and VAL-06, both passed, linked in the cybersecurity case |
+
+<Flow
+  caption="Read left to right to ask how we know. Read right to left to ask why this exists."
+  steps={[
+    { label: 'Threat T2' },
+    { label: 'Goal CG2' },
+    { label: 'Requirement SYS-014' },
+    { label: 'Control GW-FILTER' },
+    { label: 'Test TC-311', check: true },
+    { label: 'Evidence EV-2201' },
+  ]}
+/>
+
+## Reading it in both directions
+
+- **Forward (coverage):** does every threat above the threshold lead to passed evidence? A break means an open risk.
+- **Backward (justification):** does every control lead back to a risk? A control with no threat may be waste, or may show a threat you forgot to write down.
+
+## When something changes
+
+Two years later, a new feature needs the telematics unit to send a "charge limit" message. List L3 has to change. The links show what to revisit:
+
+1. SYS-014 still holds, because it refers to the list and not its contents.
+2. The new message goes to the energy domain, so assumption A3 (*the drive domain never needs a command from Connect One*) must be checked. The energy controller is linked to the drive domain.
+3. The TARA gains a threat: a false charge limit strands the driver.
+4. A new requirement limits accepted values, and the message is honoured only while parked.
+5. TC-311 is repeated with the new list, and a new test covers the limits.
+
+Without the links, step 2 is the one most likely to be missed.
+
+## Practical advice
+
+- Give identifiers to assumptions and claims, not only requirements.
+- Keep the links in a tool the team already uses. A spreadsheet that is current beats a database that is not.
+- Record the version of what was tested.
+- Check links automatically for gaps, and ask a person to judge whether they make sense.
+
+## A short exercise
+
+Take one control from a project you know and trace it backwards to a harm. If you cannot reach one in five minutes, you have found either a missing link or an unnecessary control.

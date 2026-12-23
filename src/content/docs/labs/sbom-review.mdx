@@ -1,0 +1,68 @@
+---
+title: "Lab: review a software bill of materials"
+nav: SBOM review
+summary: Match a fictional component inventory with fictional advisories, and decide what needs attention first.
+section: labs
+order: 8
+level: Beginner
+facts:
+  - { label: Objective, value: "Find affected and outdated components, then prioritise with context." }
+  - { label: Prerequisites, value: "None. The secure development page helps." }
+  - { label: Time, value: "About 30 minutes" }
+  - { label: Safety boundary, value: "Invented components and advisories. Do not look for matching flaws in real products." }
+terms: [sbom, sca, cve, cvss]
+sources: [cyclonedx, nvd, sp800218]
+---
+
+## The data
+
+<Download file="sample-sbom.json" /> <Download file="sample-advisories.json" />
+
+The first file is an inventory in CycloneDX format for `example-ivi-firmware` 4.2.0. In short:
+
+| Component | Version in product | Latest version |
+| --- | --- | --- |
+| exampletls | 2.8.1 | 3.0.4 |
+| mediaparse | 1.4.0 | 1.6.2 |
+| bluelink-stack | 5.0.3 | 5.0.3 |
+| tinyjson | 0.9.7 | 1.2.0 |
+| mapview | 7.1.2 | 7.1.2 |
+| oldzip | 1.1.0 | 1.1.0 |
+| updater-core | 3.3.0 | 3.3.0 |
+
+The second file holds three advisories:
+
+| Advisory | Component | Affected versions | Fixed in | Severity |
+| --- | --- | --- | --- | --- |
+| EX-2026-001 | mediaparse | Below 1.5.0 | 1.5.0 | High |
+| EX-2026-002 | exampletls | Below 2.8.0 | 2.8.0 | High |
+| EX-2026-003 | oldzip | 1.1.0 and below | No fix, project not maintained | Medium |
+
+## Steps
+
+1. Mark each component as current or outdated.
+2. For each advisory, decide whether the version in the product is affected.
+3. Separate *outdated* from *vulnerable*. They are not the same.
+4. Use this context: mediaparse reads files from USB sticks. oldzip opens map packages that are checked for a valid signature first. exampletls protects the backend connection.
+5. Put your actions in order and justify each in a sentence.
+
+## Expected output
+
+<details>
+<summary>Show the assessment</summary>
+
+| Component | Outdated? | Affected by an advisory? | Action |
+| --- | --- | --- | --- |
+| mediaparse | Yes | Yes, EX-2026-001 | First. It processes untrusted files. Update to 1.5.0 or later. |
+| oldzip | No newer version exists | Yes, EX-2026-003 | Second. Signed input lowers the risk now, but nobody maintains it. Plan a replacement. |
+| exampletls | Yes | No, 2.8.1 already has the fix | Third. Plan a normal update, because the 2.x line may lose support. |
+| tinyjson | Yes | No | Routine update |
+| bluelink-stack, mapview, updater-core | No | No | Keep monitoring |
+
+</details>
+
+## What to take away
+
+- oldzip is on its latest version and is still one of the riskiest. "Latest version" does not mean "maintained".
+- exampletls looks alarming at first glance and is not affected. Version ranges matter.
+- An SBOM shows what is there. Whether it is reachable depends on the design, so the two teams need to talk.

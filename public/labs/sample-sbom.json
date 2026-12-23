@@ -1,0 +1,133 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-15T09:00:00Z",
+    "component": {
+      "type": "firmware",
+      "name": "example-ivi-firmware",
+      "version": "4.2.0"
+    },
+    "properties": [
+      {
+        "name": "note",
+        "value": "Fictional training data. No component here is real."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "exampletls",
+      "version": "2.8.1",
+      "supplier": {
+        "name": "Example TLS Project"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Example Open License"
+          }
+        }
+      ],
+      "purl": "pkg:generic/exampletls@2.8.1"
+    },
+    {
+      "type": "library",
+      "name": "mediaparse",
+      "version": "1.4.0",
+      "supplier": {
+        "name": "Fictional Media Labs"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Example Open License"
+          }
+        }
+      ],
+      "purl": "pkg:generic/mediaparse@1.4.0"
+    },
+    {
+      "type": "library",
+      "name": "bluelink-stack",
+      "version": "5.0.3",
+      "supplier": {
+        "name": "Sample Radio GmbH"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Commercial"
+          }
+        }
+      ],
+      "purl": "pkg:generic/bluelink-stack@5.0.3"
+    },
+    {
+      "type": "library",
+      "name": "tinyjson",
+      "version": "0.9.7",
+      "supplier": {
+        "name": "Example Community"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Example Open License"
+          }
+        }
+      ],
+      "purl": "pkg:generic/tinyjson@0.9.7"
+    },
+    {
+      "type": "library",
+      "name": "mapview",
+      "version": "7.1.2",
+      "supplier": {
+        "name": "Demo Maps Ltd"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Commercial"
+          }
+        }
+      ],
+      "purl": "pkg:generic/mapview@7.1.2"
+    },
+    {
+      "type": "library",
+      "name": "oldzip",
+      "version": "1.1.0",
+      "supplier": {
+        "name": "Unmaintained Example"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Example Open License"
+          }
+        }
+      ],
+      "purl": "pkg:generic/oldzip@1.1.0"
+    },
+    {
+      "type": "library",
+      "name": "updater-core",
+      "version": "3.3.0",
+      "supplier": {
+        "name": "Sample Motors"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary"
+          }
+        }
+      ],
+      "purl": "pkg:generic/updater-core@3.3.0"
+    }
+  ]
+}

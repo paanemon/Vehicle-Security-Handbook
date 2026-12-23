@@ -1,0 +1,63 @@
+---
+title: AUTOSAR security concepts
+nav: AUTOSAR
+summary: AUTOSAR publishes shared software architectures for control units. Several of its modules turn security requirements into something many suppliers can build the same way.
+section: regulations
+order: 6
+level: Advanced
+reviewed: 2026-12-23
+facts:
+  - { label: Type, value: "Industry specifications. Voluntary, and often required by contract." }
+  - { label: Applies to, value: "Suppliers and manufacturers building ECUs on the Classic or Adaptive Platform." }
+  - { label: Release cited here, value: "R24-11, November 2024. Newer releases may exist." }
+  - { label: Access, value: "Free to read. Commercial use has its own terms." }
+terms: [autosar, secoc, freshness, mac, hsm, idps, replay]
+mistakes:
+  - claim: "SecOC encrypts CAN traffic."
+    fact: "It adds authentication and freshness. The content stays readable on the bus."
+  - claim: "Using AUTOSAR makes an ECU secure."
+    fact: "The modules are building blocks. Key handling, configuration and the rest of the design still decide the outcome."
+sources: [autosarSecoc, autosarSecocSws, iso21434]
+---
+
+## Objective and scope
+
+AUTOSAR has two platforms. **Classic** suits microcontrollers with tight timing. **Adaptive** suits powerful computers running a POSIX-style operating system. Both include security functions, and neither is a law or a process standard.
+
+## Security building blocks
+
+| Building block | Purpose |
+| --- | --- |
+| Secure onboard communication (SecOC) | Adds an authentication code and freshness value to selected messages |
+| Crypto stack | Gives applications one interface to cryptography, in software or in an HSM |
+| Key management | Provides functions to store, update and check keys |
+| Intrusion detection support | Collects and filters security events from an ECU and reports them |
+| Transport security | Provides TLS and related protocols on Ethernet |
+| Diagnostic access services | Support authenticated diagnostic sessions |
+
+## How SecOC protects a message
+
+<Flow
+  caption="The receiver repeats the calculation with its own copy of the key and compares results."
+  steps={[
+    { label: 'Payload', note: 'For example, a torque request' },
+    { label: 'Add freshness', note: 'A counter or time value that never repeats' },
+    { label: 'Compute the code', note: 'Uses a secret key held in the HSM' },
+    { label: 'Send', note: 'Freshness and code are often shortened to fit' },
+    { label: 'Receiver verifies', note: 'Accept only if the code and freshness are right', check: true },
+  ]}
+/>
+
+Shortening the code saves bandwidth and lowers security margin. The acceptable length depends on how often a sender could try and what happens after a failed check, so the choice belongs in the risk assessment.
+
+## Where it touches engineering work
+
+A TARA might produce the requirement "torque requests shall be authentic and fresh". SecOC is one way to meet it. Verification then checks the configuration: the right messages are covered, keys differ between vehicles where intended, and failed checks lead to the agreed reaction.
+
+## A practical example
+
+<Callout type="example">
+
+A team protects 400 messages because it seems safer. Bus load rises and start-up slows while freshness values synchronise. They return to the TARA and find that 35 messages carry the risk. Those keep full protection. The gateway filters the rest.
+
+</Callout>

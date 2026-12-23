@@ -1,0 +1,95 @@
+---
+title: "UN R155: cybersecurity and the CSMS"
+nav: UN R155
+summary: UN Regulation No. 155 makes cybersecurity part of vehicle type approval. It looks at the manufacturer's management system first, then at each vehicle type.
+section: regulations
+order: 1
+level: Intermediate
+reviewed: 2026-12-23
+facts:
+  - { label: Type, value: "Regulation. Mandatory in countries that apply it." }
+  - { label: Applies to, value: "Vehicle manufacturers seeking type approval. Mainly passenger cars, vans, trucks and buses, with coverage of other categories set out in its scope." }
+  - { label: In force since, value: "22 January 2021. Supplement 3 entered into force on 10 January 2025." }
+  - { label: Access, value: "Free to read" }
+terms: [csms, typeapproval, tara, vsoc, v2x]
+mistakes:
+  - claim: "R155 lists the technical controls a car must have."
+    fact: "Its annex lists threats and matching mitigations to consider. The manufacturer has to justify what is appropriate for the vehicle type."
+  - claim: "Approval is a one-time event before launch."
+    fact: "The manufacturer must keep monitoring and responding, and report to the approval authority."
+sources: [r155, r155original, r155sup2026, gsr, craLcat, iso5112]
+---
+
+## Objective and scope
+
+The regulation aims to stop cyber risk from being handled ad hoc. A manufacturer has to show that it runs a **cybersecurity management system (CSMS)** and that each vehicle type was developed under it.
+
+In the European Union the General Safety Regulation made it apply to new vehicle types from July 2022 and to all new vehicles from July 2024. For motorcycles and other L-category vehicles, <Cite id="craLcat">EU rules</Cite> set 11 December 2027 for new types and 11 June 2029 for existing types.
+
+## Two approvals, not one
+
+<Flow
+  caption="The management system is assessed before any vehicle type can be approved under it."
+  steps={[
+    { label: 'Build the CSMS', note: 'Processes across development, production and post-production' },
+    { label: 'CSMS certificate', note: 'Issued by an approval authority after assessment', check: true },
+    { label: 'Develop the vehicle type', note: 'Assess risks and apply mitigations' },
+    { label: 'Type approval', note: 'Documents are reviewed and measures are tested', check: true },
+    { label: 'Monitor and report', note: 'For the life of the vehicle type' },
+  ]}
+/>
+
+## What the manufacturer must show
+
+For the **management system**, at a high level:
+
+- Processes to identify, assess and treat cyber risks, and to keep those assessments current.
+- Processes to test the security of a vehicle type.
+- Processes to monitor for, detect and respond to attacks and vulnerabilities, within a reasonable time.
+- A way to manage dependencies on suppliers and service providers.
+
+For the **vehicle type**:
+
+- A risk assessment that covers the vehicle's critical elements and how they interact.
+- Proportionate protection against the risks identified, including the threats listed in Annex 5.
+- Testing that shows the measures work.
+- Measures to detect and prevent attacks, and data to support analysis when one happens.
+
+## The threat groups in Annex 5
+
+The annex groups its examples of threats by where they arise. In plain terms:
+
+| Threat group | Read more here |
+| --- | --- |
+| Backend servers | [Misconfigured backend services](/attack-vectors/backend-misconfiguration/) |
+| Communication channels | [In-vehicle communications](/attack-vectors/in-vehicle-communications/) |
+| Update procedures | [Insecure boot and update](/attack-vectors/insecure-boot-and-update/) |
+| Unintended human actions | [Weak authentication and authorisation](/attack-vectors/weak-authentication/) |
+| External connectivity | [Exposed wireless interfaces](/attack-vectors/wireless-interfaces/) |
+| Vehicle data and code | [Firmware tampering](/attack-vectors/firmware-tampering/) |
+| Weaknesses that hardening should remove | [Third-party software](/attack-vectors/third-party-software/) |
+
+## Where it touches engineering work
+
+| Activity | Connection to R155 |
+| --- | --- |
+| TARA | Supplies the risk assessment for the vehicle type |
+| Cybersecurity goals | Explain why each mitigation was chosen |
+| Verification and validation | Supply the test evidence |
+| Incident response | Is itself a requirement, with reporting to the authority |
+
+<Callout type="verify">
+
+- The consolidated EU text of Supplement 3 could not be opened during the December 2026 review. This summary has not been compared with it line by line.
+- As written in 2021, a CSMS certificate lasts up to three years and monitoring results are reported at least once a year. Check both in the current text.
+- A <Cite id="r155sup2026">further supplement</Cite> was proposed in July 2026 to clarify which equipment is in scope. Its adoption was not confirmed.
+
+</Callout>
+
+## A practical example
+
+<Callout type="example">
+
+Sample Motors holds a valid CSMS certificate and wants approval for a new van. The authority asks how a weakness in the telematics unit would be noticed after launch. The team shows its fleet monitoring rule, the on-call rota and the record of a rehearsal. The rehearsal took longer than their own target, so they also show the corrective action. The authority is looking for a process that works and improves, and a gap that is found and tracked supports that.
+
+</Callout>

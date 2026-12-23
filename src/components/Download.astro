@@ -1,0 +1,12 @@
+---
+/** Link to a synthetic lab file in public/labs. */
+import { url } from '../lib/url';
+interface Props {
+  file: string;
+}
+const { file } = Astro.props;
+---
+
+<a class="button" href={url(`/labs/${file}`)} download data-download>
+  Download {file}
+</a>

@@ -1,0 +1,87 @@
+---
+title: The cybersecurity engineering lifecycle
+nav: Overview
+summary: Cybersecurity runs from the first sketch of a function to the day the vehicle is scrapped. Each phase has its own question and its own evidence.
+section: lifecycle
+order: 0
+level: Intermediate
+terms: [item, tara, cybersecuritygoal, verification, validation, cybersecuritycase, cvd]
+mistakes:
+  - claim: "Cybersecurity starts with a penetration test before launch."
+    fact: "By then the architecture is fixed. Late testing confirms good work, but it cannot replace early decisions."
+  - claim: "Responsibility ends when the vehicle is sold."
+    fact: "Operation is usually the longest phase, and regulations expect monitoring and response throughout it."
+sources: [iso21434, r155original, iso24089, nhtsa]
+---
+
+## The nine phases
+
+<Flow
+  caption="Solid boxes are phases. Highlighted ones end in a formal decision. Findings in later phases send work back to earlier ones."
+  steps={[
+    { label: '1. Concept and item definition', note: 'What are we building?' },
+    { label: '2. Risk assessment', note: 'What could go wrong?' },
+    { label: '3. Goals and concept', note: 'What must stay true?', check: true },
+    { label: '4. Requirements', note: 'Who has to do what?' },
+    { label: '5. Design and implementation', note: 'How do we build it?' },
+    { label: '6. Verification and validation', note: 'Did we build it right, and is it enough?', check: true },
+    { label: '7. Production and release', note: 'Can we build it safely at volume?', check: true },
+    { label: '8. Operation and maintenance', note: 'Is it still secure?' },
+    { label: '9. End of support', note: 'How do we stop responsibly?', check: true },
+  ]}
+/>
+
+## What happens in each phase
+
+| Phase | Main activities | Typical evidence |
+| --- | --- | --- |
+| 1. Concept | Define the item, its boundary, interfaces and assumptions | Item definition |
+| 2. Risk assessment | Run the TARA | TARA report |
+| 3. Goals and concept | Set goals, allocate controls, record claims | Cybersecurity concept |
+| 4. Requirements | Refine goals for system, hardware, software and suppliers | Requirements, interface agreements |
+| 5. Design and implementation | Design, code, review, manage components | Design documents, review records, SBOM |
+| 6. Verification and validation | Test against requirements, then test goals at vehicle level | Test reports, penetration test report |
+| 7. Production and release | Secure key provisioning, lock debug access, approve release | Production control plan, cybersecurity case |
+| 8. Operation | Monitor, handle vulnerabilities, respond, update | Monitoring records, incident reports |
+| 9. End of support | Announce the date, retire keys, erase data | Decommissioning plan, customer notice |
+
+## Verification and validation are different
+
+**Verification** compares a work product with its requirements. *Does the gateway drop unlisted messages?* **Validation** asks whether the goals themselves are adequate for the real vehicle in real use. *Can anything on the infotainment side still influence driving?* A product can pass the first and fail the second.
+
+## Loops, not a line
+
+Three kinds of news send you backwards:
+
+- A **design change** may break an assumption from phase 1.
+- A **test finding** may show a path that the TARA missed.
+- A **field event** may raise the feasibility of an old threat.
+
+Traceability makes these loops affordable, because you can see which work products are affected.
+
+## End of support
+
+Support ends one day, but the vehicle may keep driving. Tell owners in advance, explain what will stop working, deliver a last update, and make sure that expired certificates or closed servers do not disable essential functions. Before scrapping or resale, erase personal data and keys.
+
+## Phase checklist
+
+Use this list to find gaps in a project. Your ticks stay in this browser.
+
+<Checklist
+  id="lifecycle"
+  items={[
+    'The item boundary is drawn, and every assumption outside it has an owner',
+    'Each risk above our threshold has a goal, or a reason why not',
+    'Suppliers have agreed in writing who does what, including after launch',
+    'Each requirement has a test, and each test names its requirement',
+    'Someone outside the team has tried to prove the goals wrong',
+    'Units leave the factory with debug access closed and unique keys',
+    'We know who will answer a vulnerability report during holidays',
+    'We have rehearsed an urgent update from finding to installation',
+    'An end-of-support date and plan exist',
+  ]}
+/>
+
+## A practical example
+
+The [traceability example](/lifecycle/traceability/) follows one threat through every phase.

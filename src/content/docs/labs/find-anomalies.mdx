@@ -1,0 +1,84 @@
+---
+title: "Lab: find anomalies in CAN traffic"
+nav: Find anomalies
+summary: Something is wrong in this synthetic log. Find three unusual patterns by eye, then confirm them with a short script.
+section: labs
+order: 2
+level: Intermediate
+facts:
+  - { label: Objective, value: "Recognise timing, counter and identifier anomalies, and explain what each could mean." }
+  - { label: Prerequisites, value: "The CAN log lab. Python 3 is optional." }
+  - { label: Time, value: "About 40 minutes" }
+  - { label: Safety boundary, value: "Analysis of synthetic files only. Nothing here sends traffic." }
+terms: [can, idps, replay]
+sources: [koscher]
+---
+
+## Step 1: look
+
+The log uses the message list from the [previous lab](/labs/read-a-can-log/). Compare each row with its expected rhythm. Write down what looks odd before you show the answer.
+
+<CanTiming
+  file="can-log-anomalies.csv"
+  answers={[
+    { id: '2A0', from: 4, to: 6, text: 'twice the normal rate between 4 and 6 seconds.' },
+    { id: '3C0', from: 7, to: 10, text: 'silent after 7 seconds.' },
+    { id: '555', from: 8.1, to: 8.45, text: 'not in the message list, seen three times.' },
+  ]}
+/>
+
+## Step 2: inspect
+
+<Download file="can-log-anomalies.csv" />
+
+Filter the file to `2A0` between 4.0 and 4.4 seconds. Look at the counter and the value.
+
+<details>
+<summary>What you should see</summary>
+
+Two sequences are mixed. One counts up as normal and says the door is closed. The other always has counter 07 and says the door is open. A receiver that trusts the latest message sees the door opening and closing ten times a second.
+
+</details>
+
+## Step 3: confirm with a script
+
+<Download file="check_timing.py" />
+
+The script compares gaps, counters and identifiers with the message list. Run it on both files:
+
+```text
+python check_timing.py can-log-anomalies.csv
+```
+
+## Expected output
+
+The normal file reports "as expected" for all six identifiers. The second file reports:
+
+```text
+0x110: as expected
+0x1B0: as expected
+0x2A0: 20 early frames between 4.1 s and 6.0 s; 37 counter jumps
+0x310: as expected
+0x3C0: silent after 6.9 s
+0x4F0: as expected
+0x555: not in the message list, 3 frames, first at 8.2 s
+```
+
+## Step 4: interpret
+
+For each finding, write one harmless explanation and one worrying one. Then name the extra information you would need to tell them apart.
+
+<details>
+<summary>Compare with our notes</summary>
+
+| Finding | Harmless explanation | Worrying explanation | What would help |
+| --- | --- | --- | --- |
+| 0x2A0 at double rate with a fixed counter | A replacement unit is fitted beside the old one | Another device is imitating the door controller | Workshop history, message authentication result |
+| 0x3C0 goes silent | The climate unit lost power | The unit was disabled or disconnected | Fault codes, supply voltage |
+| 0x555 is unknown | A tool or accessory was connected | A device is probing the network | Gateway log showing the source port |
+
+</details>
+
+## What to take away
+
+Simple rules found all three problems, and each rule can be explained to an engineer in one sentence. The rules cannot tell you *why*. That needs context and a person. Try changing `period * 0.5` in the script to `period * 0.98` and see how quickly false alarms appear in the normal log.

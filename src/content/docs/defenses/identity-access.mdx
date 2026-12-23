@@ -1,0 +1,73 @@
+---
+title: Identity, authentication and authorisation
+nav: Identity and access
+summary: Knowing who or what is asking, and allowing only what that identity needs.
+section: defenses
+order: 1
+level: Intermediate
+terms: [authentication, authorization, mutualauth, leastprivilege, pki, securediagnostics]
+mistakes:
+  - claim: "Once a device is authenticated, it can be trusted."
+    fact: "Authentication proves identity. A genuine device can still be compromised, so limit what it may do."
+sources: [iso14229, nhtsa, sp80057]
+---
+
+## ECU and device identity
+
+<Control
+  type="Preventive"
+  protects="Counterfeit parts, cloned units and devices posing as others"
+  limits="Shows that the unit is genuine, not that its software is healthy. Needs a process for repair and replacement."
+  where="Connected units first, then ECUs whose replacement affects theft or safety"
+>
+
+Each unit receives a unique identity, usually a key pair created inside its security hardware and a certificate issued during production. Other systems ask it to prove possession of the key.
+
+</Control>
+
+## Mutual authentication
+
+<Control
+  type="Preventive"
+  protects="Fake servers, fake vehicles and interception between them"
+  limits="Depends on correct certificate checks and accurate time. Fails badly if certificates expire unnoticed."
+  where="Vehicle to backend, workshop tool to vehicle, high-value links between ECUs"
+>
+
+Both sides present credentials before any data flows. The vehicle learns that the server is real, and the server learns which vehicle is calling. TLS supports this directly.
+
+</Control>
+
+## Role-based access and least privilege
+
+<Control
+  type="Preventive"
+  protects="Misuse of excess rights, and spread after one account or process is taken over"
+  limits="Roles grow over time. Without regular review they drift back towards full access."
+  where="Backend consoles, operating systems on infotainment and central computers, diagnostic functions"
+>
+
+Rights attach to roles such as owner, driver, workshop and fleet manager. Each process in a unit also runs with only the permissions it needs. Anything not granted is refused.
+
+</Control>
+
+## Diagnostic access authorisation
+
+<Control
+  type="Preventive and detective"
+  protects="Unauthorised reprogramming, configuration changes and data access through diagnostics"
+  limits="Needs an offline answer for workshops without a connection, and must respect repair and inspection law"
+  where="The gateway and any ECU with sensitive services"
+>
+
+The tool proves who is using it and presents a permission limited to one vehicle, a set of functions and a time window. The vehicle checks it, enforces safe conditions such as standstill, and keeps a record.
+
+</Control>
+
+## A practical example
+
+<Callout type="example">
+
+A family shares one car. The owner gives a teenager a phone key that works in the daytime and cannot add other keys. When the phone is lost, the owner removes that key from the app. The car confirms the removal the next time it connects, and until then the key stops working at the end of its short validity.
+
+</Callout>

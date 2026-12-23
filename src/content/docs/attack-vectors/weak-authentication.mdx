@@ -1,0 +1,52 @@
+---
+title: Weak authentication and authorisation
+nav: Weak authentication
+summary: "Authentication asks who you are. Authorisation asks what you may do. Systems fail when they skip either question or answer it once for everyone."
+section: attack-vectors
+order: 3
+level: Intermediate
+layers: [Cloud and apps, Connected units, Diagnostics, ECUs]
+terms: [authentication, authorization, leastprivilege, mutualauth]
+sources: [nhtsa, r155original, iso14229]
+---
+
+## In plain language
+
+Shared passwords, default accounts, one key for a whole vehicle line, and checks that exist only in the user interface all belong here. People matter too: staff tricked into approving access is the unintended human action that UN R155 describes.
+
+**Affected layers:** Cloud and apps, connected units, diagnostics, ECUs.
+
+## What it can lead to
+
+| Kind of harm | Possible consequence |
+| --- | --- |
+| Security | Functions available to the wrong person |
+| Safety | Sensitive settings changed without proper checks |
+| Privacy | Personal data visible to staff or strangers |
+| Operational | No reliable record of who did what |
+
+## How to prevent it
+
+- Give each device and person their own identity.
+- Use proven protocols and avoid secret algorithms.
+- Grant the least access needed, for the shortest time.
+- Slow down and limit repeated attempts.
+- Make revocation quick, and test it.
+
+## How to notice it
+
+- Many failures followed by a success.
+- One identity used in two places at once.
+- Accounts that are never used but still active.
+
+## Standards and practice
+
+ISO 14229 defines authentication for diagnostics. Role design belongs in the cybersecurity concept, before implementation.
+
+## Scenario
+
+<Callout type="example">
+
+A fleet portal has one administrator login shared by six people. When one leaves, nobody changes the password. Months later an odd configuration change cannot be linked to anyone. The operator moves to named accounts with second factors and removes rights the day someone leaves.
+
+</Callout>

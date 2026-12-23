@@ -1,0 +1,66 @@
+---
+/** One security control. Put a ### heading above it, and "how it works" in the body. */
+interface Props {
+  type: string;
+  protects: string;
+  limits: string;
+  where: string;
+}
+const { type, protects, limits, where } = Astro.props;
+---
+
+<div class="control">
+  <div class="how">
+    <slot />
+  </div>
+  <dl>
+    <div>
+      <dt>Type</dt>
+      <dd>{type}</dd>
+    </div>
+    <div>
+      <dt>Protects against</dt>
+      <dd>{protects}</dd>
+    </div>
+    <div>
+      <dt>Limits</dt>
+      <dd>{limits}</dd>
+    </div>
+    <div>
+      <dt>Where it applies</dt>
+      <dd>{where}</dd>
+    </div>
+  </dl>
+</div>
+
+<style>
+  .how > :global(* + *) {
+    margin-top: 0.7rem;
+  }
+  dl {
+    margin-top: 0.8rem;
+    border-top: 1px solid var(--line);
+    max-width: none;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 0.2rem 1rem;
+    padding-block: 0.45rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+  dt {
+    font-weight: 650;
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 560px) {
+    dl > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

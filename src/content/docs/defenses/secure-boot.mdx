@@ -1,0 +1,80 @@
+---
+title: Secure boot and firmware protection
+nav: Secure boot and firmware
+summary: Making sure a control unit runs only the software its maker approved, from the first instruction to the last calibration table.
+section: defenses
+order: 3
+level: Advanced
+terms: [secureboot, rot, integrity, debugport, hsm, antirollback]
+mistakes:
+  - claim: "Our bootloader checks a CRC, so we have secure boot."
+    fact: "A CRC finds accidental errors. Anyone who changes the software can also recalculate it. Secure boot needs a signature or keyed code."
+  - claim: "A failed check should always stop the unit."
+    fact: "For some functions, silence is the more dangerous outcome. Decide the reaction with functional safety."
+sources: [sp800193, iso21434, r155original]
+---
+
+## Secure boot and the chain of trust
+
+<Control
+  type="Preventive and detective"
+  protects="Altered or unauthorised software that survives a restart"
+  limits="Checks at start only. Does not stop attacks on running software, and trusts whatever holds the signing key."
+  where="Connected units, gateways, central computers and safety-relevant ECUs"
+>
+
+A small piece of unchangeable code checks the first software stage before running it. That stage checks the next, and so on. If any link is unchecked, everything after it is unverified.
+
+</Control>
+
+## Firmware authenticity and integrity
+
+<Control
+  type="Preventive"
+  protects="Tampering in storage, during delivery and in the workshop"
+  limits="A valid signature on vulnerable software is still valid. Combine with anti-rollback."
+  where="Every programmable ECU, including calibration data"
+>
+
+The release process signs a digest of the software. The ECU holds the public key, or a reference to it, in protected memory and checks the signature before accepting an installation.
+
+</Control>
+
+## Debug interface protection
+
+<Control
+  type="Preventive"
+  protects="Direct reading or changing of memory with physical access"
+  limits="Analysis of returned parts needs a controlled way back in, which has to be protected too"
+  where="Every ECU that leaves the development lab"
+>
+
+The chip's life-cycle setting disables debug access in production, or requires a challenge that is unique to each device. A shared password only delays the problem.
+
+</Control>
+
+## Secure configuration and life-cycle states
+
+<Control
+  type="Preventive"
+  protects="Development settings that reach customers"
+  limits="Transitions are often one-way, so mistakes can scrap a unit"
+  where="Chip, ECU and vehicle level, enforced on the production line"
+>
+
+A unit moves through states such as development, production, field and return. Each state fixes what is allowed. A final line check confirms the state and rejects units that are still open.
+
+</Control>
+
+## When the check fails
+
+| Situation | Possible reaction |
+| --- | --- |
+| Comfort function | Do not start. Show a message and record the event. |
+| Function needed for driving | Start a small verified fallback and warn the driver |
+| Connected unit | Start a recovery mode that can only fetch signed software |
+| Repeated failure | Report to the backend for investigation |
+
+## A practical example
+
+Try the [secure boot review lab](/labs/secure-boot-review/). It describes a fictional design with several gaps and asks you to find them.

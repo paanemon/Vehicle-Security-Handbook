@@ -1,0 +1,67 @@
+---
+title: ECU architecture and the boot process
+nav: ECU and boot
+summary: What is inside a control unit, how it starts, and why the first few milliseconds decide whether anything after them can be trusted.
+section: architecture
+order: 2
+level: Intermediate
+terms: [ecu, rot, secureboot, hsm, hse, secureelement, debugport, antirollback]
+mistakes:
+  - claim: "HSE stands for hardware security element."
+    fact: "In automotive microcontrollers HSE usually means hardware security engine, a block inside the chip. A secure element is a separate tamper-resistant chip."
+  - claim: "Secure boot protects a running system."
+    fact: "It checks software at start. Attacks on running software need other controls."
+sources: [sp800193, iso21434, koscher]
+---
+
+## What is inside
+
+| Part | Role | Why it matters for security |
+| --- | --- | --- |
+| Processor or microcontroller | Runs the software | Memory protection separates tasks, if it is configured |
+| Flash memory | Stores firmware and calibration | Changes here survive a restart |
+| Security hardware | Stores keys, runs cryptography | Keeps secrets away from the main software |
+| Network controllers | Connect to vehicle buses | Every message is untrusted input |
+| Debug interface | Used in development and repair | Powerful, so it must be locked in production |
+
+## Three kinds of security hardware
+
+- **HSM:** a protected core inside the microcontroller with its own memory. Common in ECUs.
+- **HSE:** hardware security engine. A vendor's name for a similar subsystem, so check the data sheet for what it does.
+- **Secure element:** a separate chip built to resist physical attack. Often used for vehicle keys, payment and network identity.
+
+They suit different threats. An on-chip HSM is fast enough for thousands of messages per second. A secure element is slower but harder to open.
+
+## How a control unit starts
+
+<Flow
+  caption="A chain of trust. Each stage checks the next before handing over."
+  steps={[
+    { label: 'Root of trust', note: 'Fixed code and a key that cannot be changed' },
+    { label: 'Bootloader', note: 'Verified by the root of trust', check: true },
+    { label: 'Operating system or basic software', note: 'Verified by the bootloader', check: true },
+    { label: 'Application and calibration', note: 'Verified before use', check: true },
+    { label: 'Normal operation' },
+  ]}
+/>
+
+Start-up time is tight. Some functions must respond within a fraction of a second, so checking a large image can take too long. Teams may verify critical parts first and the rest shortly after, or use hardware acceleration. The choice should follow the TARA and be written down.
+
+## Common weaknesses, conceptually
+
+- A stage that is not covered by the check, often calibration data or a second processor.
+- Debug access left open, or opened with a password shared by all units.
+- A failed check that is logged but does not stop the start.
+- No protection against older versions that are validly signed.
+
+## Defensive controls
+
+Use a hardware root of trust, verify every stage, lock debug access per device, separate tasks with memory protection, and plan what happens when a check fails. The [secure boot page](/defenses/secure-boot/) covers each one and its limits.
+
+## A practical example
+
+<Callout type="example">
+
+A reviewer asks what happens when the application signature is wrong. The answer is, "The ECU does not start." For a radio, that is fine. For electric power steering it may not be. The team adds a small, verified fallback image that provides basic assistance and reports the failure.
+
+</Callout>

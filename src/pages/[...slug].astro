@@ -1,0 +1,240 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Doc from '../layouts/Doc.astro';
+import Link from '../components/Link.astro';
+import Table from '../components/Table.astro';
+import Pre from '../components/Pre.astro';
+import Callout from '../components/Callout.astro';
+import Cite from '../components/Cite.astro';
+import Flow from '../components/Flow.astro';
+import Zones from '../components/Zones.astro';
+import Control from '../components/Control.astro';
+import Checklist from '../components/Checklist.astro';
+import SourceList from '../components/SourceList.astro';
+import SectionPages from '../components/SectionPages.astro';
+import VectorIndex from '../components/VectorIndex.astro';
+import CanTiming from '../components/CanTiming.astro';
+import Download from '../components/Download.astro';
+import { getDocs, docPath } from '../lib/docs';
+import { formatDate } from '../lib/dates';
+import { termById } from '../data/glossary';
+import { sections } from '../site.config';
+import { url } from '../lib/url';
+
+export const getStaticPaths = (async () => {
+  const docs = await getDocs();
+  return docs.map((doc, i) => ({
+    params: { slug: doc.id },
+    props: { doc, prev: docs[i - 1], next: docs[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { doc, prev, next } = Astro.props;
+const { data } = doc;
+const { Content, headings } = await render(doc);
+const section = sections.find((s) => s.id === data.section)!;
+const terms = data.terms.map(termById);
+const crumbs = doc.id === data.section ? [] : [{ path: `/${section.id}/`, nav: section.title }];
+
+const toc = [
+  ...headings.filter((h) => h.depth === 2),
+  ...(data.mistakes.length ? [{ slug: 'misconceptions', text: 'Common misconceptions' }] : []),
+  ...(data.sources.length ? [{ slug: 'sources', text: 'Sources and further reading' }] : []),
+];
+
+/** Components available in every MDX file without an import. */
+const components = {
+  a: Link,
+  table: Table,
+  pre: Pre,
+  Callout,
+  Cite,
+  Flow,
+  Zones,
+  Control,
+  Checklist,
+  SectionPages,
+  VectorIndex,
+  CanTiming,
+  Download,
+};
+---
+
+<Doc title={data.title} description={data.summary} crumbs={crumbs} headings={toc}>
+  <article>
+    <h1>{data.title}</h1>
+    <p class="summary">{data.summary}</p>
+    <p class="meta">
+      <span>Level: {data.level}</span>
+      {data.reviewed && <span>Last reviewed: {formatDate(data.reviewed)}</span>}
+    </p>
+
+    {data.facts && (
+      <dl class="rows facts">
+        {data.facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {terms.length > 0 && (
+      <details class="terms">
+        <summary>Key terms on this page ({terms.length})</summary>
+        <dl class="rows">
+          {terms.map((t) => (
+            <div>
+              <dt>
+                <a href={url(`/glossary/#${t.id}`)}>{t.term}</a>
+              </dt>
+              <dd>
+                {t.expansion && `${t.expansion}. `}
+                {t.definition}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    )}
+
+    <div class="prose">
+      <Content components={components} />
+      {data.mistakes.length > 0 && (
+        <>
+          <h2 id="misconceptions">Common misconceptions</h2>
+          <dl class="mistakes">
+            {data.mistakes.map((m) => (
+              <div>
+                <dt>{m.claim}</dt>
+                <dd>{m.fact}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {data.sources.length > 0 && (
+        <>
+          <h2 id="sources">Sources and further reading</h2>
+          <SourceList ids={data.sources} />
+        </>
+      )}
+    </div>
+  </article>
+
+  <nav class="pager" aria-label="Previous and next page">
+    {prev && (
+      <a href={url(docPath(prev))} rel="prev">
+        <span>Previous</span>
+        {prev.data.nav}
+      </a>
+    )}
+    {next && (
+      <a href={url(docPath(next))} rel="next">
+        <span>Next</span>
+        {next.data.nav}
+      </a>
+    )}
+  </nav>
+</Doc>
+
+<style>
+  h1 {
+    margin-top: 0.8rem;
+  }
+  .summary {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    margin-top: 0.9rem;
+    max-width: 62ch;
+  }
+  .meta {
+    margin-top: 0.8rem;
+    color: var(--muted);
+    font-size: 0.97rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.6rem;
+  }
+  .rows > div {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 0.1rem 1rem;
+    padding-block: 0.6rem;
+    line-height: 1.45;
+  }
+  .rows > div + div {
+    border-top: 1px solid var(--line);
+  }
+  .facts {
+    margin-top: 1.6rem;
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 0.5rem 1.2rem;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 560px) {
+    .rows > div {
+      grid-template-columns: 1fr;
+    }
+  }
+  .terms {
+    margin-top: 1.2rem;
+    border-block: 1px solid var(--line);
+  }
+  .terms summary {
+    min-height: 48px;
+    padding-block: 0.75rem;
+    font-weight: 650;
+    color: var(--accent);
+  }
+  .terms summary:hover {
+    text-decoration: underline;
+  }
+  .prose {
+    margin-top: 2.2rem;
+  }
+  .prose > :global(:first-child) {
+    margin-top: 0;
+  }
+  .mistakes > div {
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .mistakes dt::before {
+    content: 'Myth: ';
+    color: var(--threat);
+  }
+  .mistakes dd {
+    margin-top: 0.25rem;
+  }
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    padding-top: 1.2rem;
+    border-top: 4px double var(--accent);
+  }
+  .pager a {
+    padding-block: 0.4rem;
+    font-weight: 700;
+  }
+  .pager a[rel='next'] {
+    margin-left: auto;
+    text-align: right;
+  }
+  .pager span {
+    display: block;
+    font-weight: 400;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+</style>

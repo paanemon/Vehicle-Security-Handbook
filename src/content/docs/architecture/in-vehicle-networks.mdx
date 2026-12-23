@@ -1,0 +1,69 @@
+---
+title: In-vehicle networks
+nav: In-vehicle networks
+summary: CAN, CAN FD, LIN, FlexRay and Automotive Ethernet were chosen for cost, timing and robustness. Security had to be added around them.
+section: architecture
+order: 1
+level: Intermediate
+terms: [can, canfd, lin, flexray, macsec, secoc, gateway, replay, mac]
+mistakes:
+  - claim: "A CAN identifier shows who sent the message."
+    fact: "It names the content and sets priority. Any device on the bus can use any identifier."
+  - claim: "Automotive Ethernet is secure because it is modern."
+    fact: "It makes strong protocols practical, but someone still has to select, configure and maintain them."
+sources: [iso11898, autosarSecoc, koscher]
+---
+
+## Compare the networks
+
+| Network | Typical use | Built-in protection | Common defensive additions |
+| --- | --- | --- | --- |
+| CAN | Powertrain, body, chassis | Error detection only | Gateway filtering, SecOC, intrusion detection |
+| CAN FD | Same, with more data | Error detection only | As above, with more room for authentication codes |
+| LIN | Switches, seat motors, sensors | Simple checksum | Keep it local, and check values at the main node |
+| FlexRay | Some chassis and assistance systems | Fixed time slots, error detection | Authentication, schedule monitoring |
+| Automotive Ethernet | Cameras, central computers, diagnostics | None by default | VLANs, switch filtering, MACsec, TLS or IPsec |
+
+## CAN and CAN FD
+
+**Purpose.** CAN lets many ECUs share two wires. Every node hears every message, and lower identifiers win when two nodes send at once. This makes it robust and predictable.
+
+**Security-relevant properties.** Messages are broadcast. There is no sender address, authentication or encryption. A classic frame carries at most 8 bytes, which leaves little room to add protection. CAN FD carries up to 64.
+
+**Weaknesses, conceptually.** A compromised node can send any message, repeat old ones, or occupy the bus. Error handling, which exists to isolate faulty nodes, can also be misused.
+
+**Defensive controls.** Separate critical buses. Filter at the gateway. Authenticate the messages that matter with [SecOC](/regulations/autosar/). Check that values are plausible. Watch timing, because most traffic is periodic and [deviations stand out](/labs/find-anomalies/).
+
+## LIN
+
+**Purpose.** LIN is a cheap single-wire network. One main node polls simple devices.
+
+**Security-relevant properties.** It is slow, local and has no authentication. Its reach is limited because only the main node connects onwards.
+
+**Defensive controls.** Treat all LIN data as untrusted input at the main node. Avoid placing anything safety-critical or theft-relevant behind it without a second check. Consider how exposed the wire is, for example in a mirror.
+
+## FlexRay
+
+**Purpose.** FlexRay gives each node a fixed time slot, which suits functions needing guaranteed timing. Some vehicles use it for chassis systems. Newer designs often choose Ethernet.
+
+**Security-relevant properties.** The fixed schedule makes unexpected traffic easier to spot. It still does not prove who filled a slot.
+
+**Defensive controls.** Add message authentication where the risk justifies it, monitor the schedule and restrict physical access.
+
+## Automotive Ethernet
+
+**Purpose.** Ethernet carries camera data, links central computers and speeds up diagnostics. It uses switches, so traffic can be sent only where it is needed.
+
+**Security-relevant properties.** Known IT protocols work, which brings both mature defenses and known weaknesses. A switch is a natural enforcement point.
+
+**Weaknesses, conceptually.** Flat networks, services left enabled, and trust based on an address alone.
+
+**Defensive controls.** Segment with VLANs. Use fixed allow lists in switches. Protect links with MACsec, or connections with TLS or IPsec. Turn off unused ports and services.
+
+## A practical example
+
+<Callout type="example">
+
+A body ECU receives "vehicle speed" over CAN and uses it to decide whether the boot may open. Authentication is not affordable on this older bus. The team instead compares speed from two sources and refuses to open unless both show standstill. One forged message is no longer enough.
+
+</Callout>
